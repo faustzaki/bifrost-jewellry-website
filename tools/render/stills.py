@@ -9,8 +9,8 @@ R = math.radians
 PLASTER = (0.80, 0.755, 0.70)
 
 
-def plaster_set():
-    m = principled("plaster", PLASTER, 0.92, bump=((1.6, 0.25, 0.10), (26, 0.10, 0.02)))
+def plaster_set(color=PLASTER):
+    m = principled("plaster", color, 0.92, bump=((1.6, 0.25, 0.10), (26, 0.10, 0.02)))
     bpy.ops.mesh.primitive_plane_add(size=60)
     bpy.context.object.data.materials.append(m)
     return m
@@ -53,16 +53,16 @@ elif name == "bands":          # three bands stacked loosely
     c = pave_band(metal("rose"), mat_gem(0.016), "p2"); c.rotation_euler = (R(66), 0, R(48)); c.location = (0.30, 0.10, 0.86)
     camera((0.2, -7.6, 5.0), (0.12, 0.1, 0.55), 88, (0.0, -0.8, 0.6), 3.2)
 elif name == "pendant":        # hanging against a plaster wall
-    m = plaster_set(); daylight(); sun(38, 232, 4.6)
+    m = plaster_set((0.25, 0.205, 0.165)); daylight(24); sun(38, 232, 4.6)
     bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0.95, 0), rotation=(R(90), 0, 0)); bpy.context.object.data.materials.append(m)
     g = metal("yellow"); z0 = 3.0
-    st = diamond("pend", 0.5, mat_gem(0.016)); st.rotation_euler = (R(80), R(11), 0); st.location = (0, 0, z0)
+    st = diamond("pend", 0.5, mat_gem(0.010)); st.rotation_euler = (R(80), R(11), 0); st.location = (0, 0, z0)
     obs = claws("pd", 0.5, -0.36, 0.0, g, 4, R(45), 0.036)
     e = parent("cup", obs); e.rotation_euler = (R(80), 0, 0); e.location = (0, 0, z0)
-    bail = tube("bail", [(0.0, 0.05 + 0.055 * math.sin(TAU * i / 48), z0 + 0.70 + 0.16 * math.cos(TAU * i / 48)) for i in range(48)], [0.024] * 48, g, True)
+    bail = tube("bail", [(0.0, 0.05 + 0.055 * math.sin(TAU * i / 48), z0 + 0.63 + 0.16 * math.cos(TAU * i / 48)) for i in range(48)], [0.024] * 48, g, True)
     # cable chain: alternating oval links along a soft V
     for side in (-1, 1):
-        p = Vector((0, 0.05, z0 + 0.84)); d = Vector((side * 0.62, 0.02, 1.0)).normalized()
+        p = Vector((0, 0.05, z0 + 0.77)); d = Vector((side * 0.62, 0.02, 1.0)).normalized()
         for i in range(74):
             bend = min(1, i / 60)
             d = Vector((side * (0.72 - 0.30 * bend), 0.0, 1.0)).normalized()
