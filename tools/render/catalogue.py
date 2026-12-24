@@ -86,9 +86,9 @@ elif name == "name-necklace":
     hang(NAVY)
     g, w = metal("yellow"), melee()
     cuban(drape(2.6, 5.6, 2.95, 0.66), (0, -1, 0), g, w, L=0.52, r=0.04)
-    e = pave_plate(text_curve("BIFROST", 1.12), 0.2, 0.046, g, w, 0.02); post(e, (0, 0.48, 2.12), (90, 0, 0))
-    pl = parent("bar", [tube("bar", [(-2.1, 0, 0), (2.1, 0, 0)], [0.05, 0.05], g)]); pl.location = (0, 0.60, 2.12)
-    bail(g, 2.78, 0.22, 0.045, 0.5)
+    e = pave_plate(text_curve("BIFROST", 1.55), 0.22, 0.041, g, w, 0.02); post(e, (0, 0.48, 2.12), (90, 0, 0))
+    pl = parent("bar", [tube("bar", [(-2.0, 0, 0), (2.0, 0, 0)], [0.05, 0.05], g)]); pl.location = (0, 0.60, 2.12)
+    bail(g, 2.80, 0.24, 0.045, 0.5)
     camera((0.6, -12.5, 3.7), (0.0, 0.4, 3.0), 62, (0, 0.3, 2.1), 5)
 elif name == "studs":
     stage(CREAM, 32, 212, step=((4, 2, 0.55), (1.0, 1.75, 0.275), -10))

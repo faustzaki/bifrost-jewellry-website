@@ -266,13 +266,13 @@ def bail(metal, z, r=0.14, w=0.05, y=0):
     return tube("bail", [(0, y + r * 0.8 * math.sin(TAU * i / 40), z + r * math.cos(TAU * i / 40)) for i in range(40)], [w] * 40, metal, closed=True)
 
 
-def text_curve(body, size):
+def text_curve(body, size, font="/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"):
     cu = bpy.data.curves.new("text", "FONT")
     cu.body, cu.size, cu.align_x, cu.align_y = body, size, "CENTER", "CENTER"
-    cu.space_character = 1.22
+    cu.space_character = 1.12
+    cu.font = bpy.data.fonts.load(font)   # already bold: thickening a light font makes its outlines collide
     o = bpy.data.objects.new("text", cu)
     bpy.context.collection.objects.link(o)
-    cu.offset = size * 0.045
     bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bpy.data.objects.remove(o)
@@ -281,12 +281,16 @@ def text_curve(body, size):
     left = {e for e in bm.edges if len(e.link_faces) == 1}
     loops = []
     while left:
-        e = left.pop(); v0, v = e.verts; loop = [v0.co[:2], v.co[:2]]
+        e = left.pop(); v0, v = e.verts; loop = [tuple(v0.co[:2]), tuple(v.co[:2])]
         while v is not v0:
             e = next(x for x in v.link_edges if x in left)
             left.remove(e); v = e.other_vert(v)
             if v is not v0:
-                loop.append(v.co[:2])
-        loops.append(loop)
+                loop.append(tuple(v.co[:2]))
+        clean = [loop[0]]
+        for q in loop[1:]:
+            if math.dist(q, clean[-1]) > size * 0.012:
+                clean.append(q)
+        loops.append([tuple(q) for q in clean])
     bm.free()
     return outline(loops, "text")
