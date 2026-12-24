@@ -1,5 +1,6 @@
 import "server-only";
 import { SAMPLE_DATA } from "@/lib/catalog";
+import { deliveries } from "@/lib/delivery";
 import type { OrderStatus, PricedLine } from "@/lib/order";
 import type { Customer } from "@/lib/order-schema";
 
@@ -29,7 +30,7 @@ export async function createPayment(order: string, lines: PricedLine[], total: b
   const address = {
     first_name: c.name,
     phone: c.phone,
-    ...(c.delivery === "courier" && {
+    ...(c.delivery !== "boutique" && {
       address: `${c.address}, ${c.province}`,
       city: c.city,
       postal_code: c.postal,
@@ -41,12 +42,17 @@ export async function createPayment(order: string, lines: PricedLine[], total: b
     body: JSON.stringify({
       transaction_details: { order_id: order, gross_amount: Number(total) },
       credit_card: { secure: true },
-      item_details: lines.map((l) => ({
-        id: l.slug,
-        price: Number(l.unit.idr),
-        quantity: l.quantity,
-        name: l.piece.name.slice(0, 50),
-      })),
+      item_details: [
+        ...lines.map((l) => ({
+          id: l.slug,
+          price: Number(l.unit.idr),
+          quantity: l.quantity,
+          name: l.piece.name.slice(0, 50),
+        })),
+        ...(deliveries[c.delivery].fee
+          ? [{ id: "delivery", price: deliveries[c.delivery].fee, quantity: 1, name: deliveries[c.delivery].label }]
+          : []),
+      ],
       customer_details: { first_name: c.name, email: c.email, phone: c.phone, shipping_address: address },
       callbacks: { finish },
     }),

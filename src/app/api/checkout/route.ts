@@ -1,3 +1,4 @@
+import { deliveryFee } from "@/lib/delivery";
 import { type OrderReceipt, priceLine, sum } from "@/lib/order";
 import { checkoutSchema } from "@/lib/order-schema";
 import { createPayment, paymentMode } from "@/lib/payments/midtrans";
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
   if (!lines.every((l) => l !== undefined))
     return fail("A piece in your bag has changed. Remove it and add it again.", 409);
 
-  const total = sum(lines).idr;
+  const total = sum(lines).idr + deliveryFee(customer.delivery).idr;
   const order = orderNumber();
   const receipt: OrderReceipt = { order, total: total.toString() };
 

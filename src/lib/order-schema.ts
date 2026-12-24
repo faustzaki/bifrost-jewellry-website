@@ -28,7 +28,7 @@ const contact = {
 export const customerSchema = z.discriminatedUnion("delivery", [
   z.object({ delivery: z.literal("boutique"), ...contact }),
   z.object({
-    delivery: z.literal("courier"),
+    delivery: z.literal(["standard", "express"]),
     ...contact,
     address: text(200, "Enter the street and house number"),
     city: text(60, "Enter the city or regency"),

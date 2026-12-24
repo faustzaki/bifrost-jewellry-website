@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import { type Origin, origins } from "@/lib/catalog";
 import { clamp } from "@/lib/motion";
 import { CARAT, bands, defaultRing, gems, metals, shapes, widths, type RingConfig } from "@/lib/ring/config";
@@ -54,6 +54,7 @@ export function RingDesigner() {
   const [design, setDesign] = useState(() => read(new URLSearchParams(params)));
   const [view, setView] = useState<keyof typeof views>("ring");
   const ring = useRef<RingHandle>(null);
+  const viewName = useId();
 
   const pose = useCallback(
     (stoneY: number, desktop: boolean): Pose =>
@@ -103,7 +104,7 @@ export function RingDesigner() {
               <label key={id} className="cursor-pointer">
                 <input
                   type="radio"
-                  name="view"
+                  name={viewName}
                   checked={view === id}
                   onChange={() => setView(id)}
                   className="peer sr-only"
@@ -126,8 +127,8 @@ export function RingDesigner() {
         </p>
 
         <form className="mt-10 grid gap-9" onSubmit={(e) => e.preventDefault()}>
-          <Choices legend="Stone" name="gem" value={gem} options={gemNames} onChange={(v) => change({ gem: v })} />
-          <Choices legend="Shape" name="shape" value={shape} options={shapes} onChange={(v) => change({ shape: v })} />
+          <Choices legend="Stone" value={gem} options={gemNames} onChange={(v) => change({ gem: v })} />
+          <Choices legend="Shape" value={shape} options={shapes} onChange={(v) => change({ shape: v })} />
           <div>
             <div className="flex items-baseline justify-between">
               <label htmlFor="carat" className="text-sm font-medium">
@@ -149,13 +150,7 @@ export function RingDesigner() {
               className="mt-2 h-11 w-full cursor-pointer accent-accent"
             />
           </div>
-          <Choices
-            legend="Origin"
-            name="origin"
-            value={design.origin}
-            options={origins}
-            onChange={(v) => change({ origin: v })}
-          />
+          <Choices legend="Origin" value={design.origin} options={origins} onChange={(v) => change({ origin: v })} />
           <fieldset>
             <legend className="text-sm font-medium">
               Metal: <span className="font-normal text-ink-muted">{metals[metal].label}</span>
@@ -164,14 +159,8 @@ export function RingDesigner() {
               <MetalPicker value={metal} onChange={(v) => change({ metal: v })} />
             </div>
           </fieldset>
-          <Choices legend="Band" name="band" value={band} options={bands} onChange={(v) => change({ band: v })} />
-          <Choices
-            legend="Band width"
-            name="width"
-            value={width}
-            options={widths}
-            onChange={(v) => change({ width: v })}
-          />
+          <Choices legend="Band" value={band} options={bands} onChange={(v) => change({ band: v })} />
+          <Choices legend="Band width" value={width} options={widths} onChange={(v) => change({ width: v })} />
           <SizeSelect
             label="Ring size (US)"
             guide

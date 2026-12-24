@@ -7,6 +7,7 @@ import { Logo } from "./logo";
 import { StarRule } from "./ornament";
 
 const small = [
+  { href: "/faq", label: "How to order" },
   { href: "/guides#size", label: "Ring sizes" },
   { href: "/guides#care", label: "Jewellery care" },
 ];

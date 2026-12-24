@@ -3,12 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { bag, useBag } from "@/lib/bag";
-import { formatIDR, formatUSD } from "@/lib/money";
-import { MAX_QUANTITY, type OrderReceipt, describe, lineId, priceLine, provinces, sum } from "@/lib/order";
-import { customerSchema } from "@/lib/order-schema";
+import { type Delivery, type Method, deliveries, deliveryFee, methods } from "@/lib/delivery";
+import { saveDraft, useDraft } from "@/lib/draft";
+import { add, formatIDR, formatUSD } from "@/lib/money";
+import { MAX_QUANTITY, describe, lineId, priceLine, provinces, sum } from "@/lib/order";
+import { type Customer, customerSchema } from "@/lib/order-schema";
 import { Button, ButtonLink } from "./button";
+import { Cards, Part } from "./cards";
 import { Dropdown } from "./dropdown";
 import { TextField } from "./fields";
 import { Bridge } from "./ornament";
@@ -17,40 +20,28 @@ const blank = { name: "", email: "", phone: "", address: "", city: "", province:
 type Field = keyof typeof blank;
 const order: Field[] = ["name", "email", "phone", "address", "city", "province", "postal"];
 
-const deliveries = {
-  courier: {
-    label: "Insured courier",
-    text: "Within Indonesia, signed for on arrival.",
-  },
-  boutique: { label: "Collect at the boutique", text: "We arrange a time when it is ready." },
-};
-const methods = {
-  online: { label: "Pay online", text: "Card, bank account, QRIS or e-wallet." },
-  transfer: { label: "Bank transfer", text: "We confirm once it has arrived." },
-};
+type Props = { mode: "off" | "sandbox" | "live"; onLeave?: () => void };
 
-/** Used in the panel under the header, and on /checkout for direct links. */
-export function CheckoutForm({ mode, onLeave }: { mode: "off" | "sandbox" | "live"; onLeave?: () => void }) {
+/** Used in the panel under the header, and on /checkout for direct links. The next step is /order/confirm. */
+export function CheckoutForm(props: Props) {
+  const draft = useDraft();
+  // A new key fills the form again when the draft appears, for example after a reload.
+  return <Form key={draft ? "draft" : "blank"} draft={draft} {...props} />;
+}
+
+function Form({ mode, onLeave, draft }: Props & { draft: Customer | null }) {
   const Heading = onLeave ? "h2" : "h1";
   const router = useRouter();
   const lines = useBag()
     .map(priceLine)
     .filter((l) => l !== undefined);
-  const total = sum(lines);
-  const [values, setValues] = useState(blank);
-  const [delivery, setDelivery] = useState<keyof typeof deliveries>("courier");
-  const [method, setMethod] = useState<keyof typeof methods>("online");
+  const [values, setValues] = useState({ ...blank, ...draft });
+  const [delivery, setDelivery] = useState<Delivery>(draft?.delivery ?? "standard");
+  const [method, setMethod] = useState<Method>(draft?.method ?? "online");
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [failure, setFailure] = useState("");
-  const [sending, setSending] = useState(false);
   const form = useRef<HTMLFormElement>(null);
-
-  // Coming back from the payment page restores this one as it was left: busy.
-  useEffect(() => {
-    const back = (e: PageTransitionEvent) => e.persisted && setSending(false);
-    addEventListener("pageshow", back);
-    return () => removeEventListener("pageshow", back);
-  }, []);
+  const goods = sum(lines);
+  const total = add(goods, deliveryFee(delivery));
 
   const field = (name: Exclude<Field, "province">) => ({
     id: name,
@@ -62,10 +53,8 @@ export function CheckoutForm({ mode, onLeave }: { mode: "off" | "sandbox" | "liv
     },
   });
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (sending) return;
-    setFailure("");
     const customer = customerSchema.safeParse({ ...values, delivery, method });
     if (!customer.success) {
       const found: typeof errors = {};
@@ -75,30 +64,9 @@ export function CheckoutForm({ mode, onLeave }: { mode: "off" | "sandbox" | "liv
       if (first) form.current?.querySelector<HTMLElement>(`[data-field=${first}]`)?.focus();
       return;
     }
-    setSending(true);
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lines: lines.map(({ slug, metal, origin, size, quantity }) => ({ slug, metal, origin, size, quantity })),
-          customer: customer.data,
-        }),
-      });
-      const body = (await response.json()) as OrderReceipt & { error?: string };
-      if (!response.ok) throw new Error(body.error);
-      if (body.redirect) {
-        location.assign(body.redirect);
-        return; // stays busy until the payment page takes over
-      }
-      setSending(false); // this page stays alive in the background
-      onLeave?.();
-      router.push(`/order/complete?order=${body.order}`);
-    } catch (error) {
-      const known = error instanceof Error && !(error instanceof TypeError) && error.message;
-      setFailure(known || "We could not reach the shop. Check your connection and try again.");
-      setSending(false);
-    }
+    saveDraft(customer.data);
+    onLeave?.();
+    router.push("/order/confirm");
   }
 
   if (!lines.length)
@@ -158,13 +126,13 @@ export function CheckoutForm({ mode, onLeave }: { mode: "off" | "sandbox" | "liv
 
           <Part title="Delivery">
             <Cards
-              name="delivery"
               legend="How should we deliver"
               value={delivery}
               options={deliveries}
               onChange={setDelivery}
+              className="sm:grid-cols-3"
             />
-            {delivery === "courier" && (
+            {delivery !== "boutique" && (
               <div className="grid gap-4 sm:grid-cols-6">
                 <TextField
                   {...field("address")}
@@ -206,13 +174,7 @@ export function CheckoutForm({ mode, onLeave }: { mode: "off" | "sandbox" | "liv
           </Part>
 
           <Part title="Payment">
-            <Cards
-              name="method"
-              legend="How would you like to pay"
-              value={method}
-              options={methods}
-              onChange={setMethod}
-            />
+            <Cards legend="How would you like to pay" value={method} options={methods} onChange={setMethod} />
           </Part>
         </div>
 
@@ -273,79 +235,24 @@ export function CheckoutForm({ mode, onLeave }: { mode: "off" | "sandbox" | "liv
             </ul>
             <dl className="mt-4 grid grid-cols-[auto_1fr] items-baseline gap-y-1 text-sm">
               <dt className="text-ink-muted">Delivery</dt>
-              <dd className="text-right">Included</dd>
+              <dd className="text-right tabular-nums">
+                {deliveries[delivery].fee ? formatIDR(deliveryFee(delivery).idr) : "Included"}
+              </dd>
               <dt className="text-base">Total</dt>
               <dd className="text-right text-xl tabular-nums">{formatIDR(total.idr)}</dd>
               <dt className="sr-only">In dollars</dt>
               <dd className="col-span-2 text-right text-ink-muted tabular-nums">about {formatUSD(total.usd)}</dd>
             </dl>
-            <Button type="submit" wide disabled={sending} className="mt-5">
-              {sending
-                ? "One moment"
-                : mode === "off" || method === "transfer"
-                  ? "Place test order"
-                  : `Pay ${formatIDR(total.idr)}`}
+            <Button type="submit" wide className="mt-5">
+              Review your order
             </Button>
             <p role="alert" className="mt-3 text-sm text-error empty:hidden">
-              {failure ||
-                (Object.values(errors).some(Boolean) ? "Some details are missing. They are marked in the form." : "")}
+              {Object.values(errors).some(Boolean) ? "Some details are missing. They are marked in the form." : ""}
             </p>
           </div>
         </aside>
       </form>
     </div>
-  );
-}
-
-function Part({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className="grid gap-4">
-      <h3 className="flex items-center gap-3 text-base font-medium after:h-px after:flex-1 after:bg-line">
-        <span className="star size-3.5 text-accent" />
-        {title}
-      </h3>
-      {children}
-    </section>
-  );
-}
-
-function Cards<T extends string>({
-  name,
-  legend,
-  value,
-  options,
-  onChange,
-}: {
-  name: string;
-  legend: string;
-  value: T;
-  options: Record<T, { label: string; text: string }>;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <fieldset className="grid gap-3 sm:grid-cols-2">
-      <legend className="sr-only">{legend}</legend>
-      {(Object.entries(options) as [T, { label: string; text: string }][]).map(([id, o]) => (
-        <label
-          key={id}
-          className="cursor-pointer rounded-sm border border-ink-muted/50 bg-surface px-4 py-3 transition-colors duration-300 hover:border-accent has-checked:border-accent has-checked:ring-1 has-checked:ring-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent"
-        >
-          <input
-            type="radio"
-            name={name}
-            value={id}
-            checked={value === id}
-            onChange={() => onChange(id)}
-            className="peer sr-only"
-          />
-          <span className="flex items-center justify-between font-medium peer-checked:text-accent peer-checked:[&>.star]:scale-100 peer-checked:[&>.star]:rotate-0">
-            {o.label}
-            <span className="star size-4 -rotate-90 scale-0 transition-transform duration-500 ease-quiet" />
-          </span>
-          <span className="mt-0.5 block text-sm leading-snug text-ink-muted">{o.text}</span>
-        </label>
-      ))}
-    </fieldset>
   );
 }
 

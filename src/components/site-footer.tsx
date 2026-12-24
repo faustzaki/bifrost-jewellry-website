@@ -20,6 +20,8 @@ const columns = [
   {
     title: "Guides",
     links: [
+      { href: "/faq#checkout", label: "How to order" },
+      { href: "/faq#payment", label: "Questions" },
       { href: "/guides#size", label: "Ring sizes" },
       { href: "/guides#care", label: "Jewellery care" },
     ],

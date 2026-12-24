@@ -1,4 +1,5 @@
 import { ScrollMotion } from "./scroll-motion";
+import { ScrollStart } from "./scroll-start";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
@@ -16,6 +17,7 @@ export function PageShell({ overlay = false, children }: { overlay?: boolean; ch
       <main id="main">{children}</main>
       <SiteFooter />
       <ScrollMotion />
+      <ScrollStart />
     </>
   );
 }

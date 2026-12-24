@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { onRevealHeader } from "@/lib/checkout-panel";
+import { onAdded } from "@/lib/checkout-panel";
 
 /**
  * Leaves while reading down, returns on the way up. Over a dark hero it is transparent at the very top.
@@ -24,8 +24,8 @@ export function HeaderBar({ overlay, children }: { overlay: boolean; children: R
     };
     update();
     addEventListener("scroll", update, { passive: true });
-    const off = onRevealHeader(() => {
-      holdUntil = performance.now() + 1800;
+    const off = onAdded(() => {
+      holdUntil = performance.now() + 4600;
       setAway(false);
     });
     return () => {

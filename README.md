@@ -25,3 +25,7 @@ python tools/render/hero.py frames/ 1280 720 44 0 60 120       # first half of t
 ## Payments
 
 Copy `.env.example` to `.env.local` and set a Midtrans **sandbox** server key to try the real payment page. On Vercel, add the same variable under Settings, Environment Variables, then redeploy. Do not take live payments before orders are stored in a database.
+
+## Custom requests by email
+
+Set `RESEND_API_KEY`, `CUSTOM_EMAIL_TO` and `EMAIL_FROM` (see `.env.example`) and redeploy. Without them the form opens the visitor's own email app with the text filled in.

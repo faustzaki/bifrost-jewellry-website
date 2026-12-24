@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useBag } from "@/lib/bag";
-import { onLanded, onOpenCheckout } from "@/lib/checkout-panel";
+import { onOpenCheckout } from "@/lib/checkout-panel";
+import { BagNote } from "./bag-note";
 
 // The form and its validator load when the panel is first opened.
 const CheckoutForm = dynamic(() => import("./checkout-form").then((m) => m.CheckoutForm), {
@@ -14,7 +15,6 @@ const CheckoutForm = dynamic(() => import("./checkout-form").then((m) => m.Check
 export function CheckoutPanel({ mode }: { mode: "off" | "sandbox" | "live" }) {
   const count = useBag().reduce((n, l) => n + l.quantity, 0);
   const dialog = useRef<HTMLDialogElement>(null);
-  const icon = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
 
@@ -27,18 +27,10 @@ export function CheckoutPanel({ mode }: { mode: "off" | "sandbox" | "live" }) {
   const close = () => dialog.current?.close();
 
   useEffect(() => {
-    const offs = [
-      onOpenCheckout(show),
-      onLanded(() => {
-        icon.current?.animate(
-          [{ transform: "none" }, { transform: "translateY(3px) scale(1.12)", offset: 0.3 }, { transform: "none" }],
-          { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-        );
-      }),
-    ];
+    const off = onOpenCheckout(show);
     const panel = dialog.current;
     return () => {
-      offs.forEach((off) => off());
+      off();
       panel?.close(); // the page is being left, and Next may bring it back later
     };
   }, []);
@@ -54,9 +46,7 @@ export function CheckoutPanel({ mode }: { mode: "off" | "sandbox" | "live" }) {
   return (
     <>
       <button
-        ref={icon}
         type="button"
-        data-bag
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Bag, ${count} ${count === 1 ? "piece" : "pieces"}`}
@@ -75,11 +65,14 @@ export function CheckoutPanel({ mode }: { mode: "off" | "sandbox" | "live" }) {
           <path className="bag-handle" d="M8.5 11V7a3.5 3.5 0 0 1 7 0v4" />
         </svg>
         {count > 0 && (
-          <span className="absolute right-0 top-0.5 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-accent px-1 text-xs leading-none text-canvas tabular-nums ring-1 ring-canvas/60">
-            {count}
+          <span className="absolute right-0 top-0.5 grid h-[1.125rem] min-w-[1.125rem] place-items-center overflow-clip rounded-full bg-accent px-1 text-xs leading-none text-canvas tabular-nums ring-1 ring-canvas/60">
+            <span key={count} className="tick">
+              {count}
+            </span>
           </span>
         )}
       </button>
+      <BagNote onCheckout={show} />
       <dialog
         ref={dialog}
         aria-label="Checkout"

@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { type RefObject, useId } from "react";
 import { metals, type Metal } from "@/lib/ring/config";
 import type { RingHandle } from "./ring-canvas";
 
@@ -31,13 +31,13 @@ export function MetalPicker({
   value,
   onChange,
   options = Object.keys(metals) as Metal[],
-  name = "metal",
 }: {
   value: Metal;
   onChange: (metal: Metal) => void;
   options?: Metal[];
-  name?: string;
 }) {
+  // Pages that were left stay in the document, so a fixed name would tie their choices together.
+  const name = useId();
   return options.map((id) => (
     <label key={id} className="grid size-11 cursor-pointer place-items-center" title={metals[id].label}>
       <input
@@ -49,9 +49,17 @@ export function MetalPicker({
         className="peer sr-only"
       />
       <span
-        className="size-6 rounded-full ring-1 ring-transparent ring-offset-4 ring-offset-canvas transition-shadow duration-300 peer-checked:ring-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-8 peer-focus-visible:outline-accent"
+        className={`relative grid size-6 place-items-center rounded-full outline-offset-4 transition-[box-shadow,scale] duration-500 ease-quiet before:absolute before:-inset-[5px] before:rounded-full before:border before:transition-[scale,opacity,border-color] before:duration-500 before:ease-quiet peer-focus-visible:outline-2 peer-focus-visible:outline-offset-8 peer-focus-visible:outline-accent ${
+          value === id
+            ? "before:scale-100 before:border-accent before:opacity-100"
+            : "before:scale-75 before:border-transparent before:opacity-0"
+        }`}
         style={{ backgroundColor: metals[id].swatch }}
-      />
+      >
+        <span
+          className={`star size-3 text-accent transition-[scale,rotate] duration-500 ease-quiet ${value === id ? "" : "-rotate-90 scale-0"}`}
+        />
+      </span>
       <span className="sr-only">{metals[id].label}</span>
     </label>
   ));

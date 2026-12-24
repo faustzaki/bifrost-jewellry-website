@@ -173,6 +173,33 @@ elif name == "phone-case":
         ls += [tube("lr", [(lx + 0.5 * math.cos(a), ly + 0.5 * math.sin(a), 0.66) for a in np.linspace(0, TAU, 40, endpoint=False)], [0.06] * 40, g, True)]
     e = parent("phone", [b, f, st, co] + ls); e.rotation_euler = (R(66), 0, R(14)); e.location = (0, 0.1, 6.95)
     camera((2.0, -44, 17), (0.5, 1.2, 6.4), 78, (0, -1, 6.5), 6)
+elif name == "studio-hero":     # wide: a star on a chain, hanging on the right; copy goes on the left
+    hang(NAVY)
+    g, w = metal("yellow"), melee()
+    cuban([(x + 2.6, y, z) for x, y, z in drape(2.4, 6.0, 3.35, 0.62)], (0, -1, 0), g, w, L=0.66, r=0.05)
+    e = pave_plate(outline([star(1.55)]), 0.26, 0.055, g, w); post(e, (2.6, 0.42, 1.72), (90, 0, 0))
+    b = bail(g, 3.28, 0.20, 0.05, 0.45); b.location.x = 2.6
+    area((-2.5, -9, 7.5), (2.6, 0, 2), 1.6, 1500, (1, 0.97, 0.93), 0.7)
+    area((7.5, -7, 1.5), (2.6, 0, 2), 0.8, 700, (0.86, 0.93, 1), 2.5)
+    camera((0.6, -12.5, 3.3), (0.35, 0.4, 2.75), 62, (2.6, 0.3, 1.9), 6)
+elif name == "initial":         # one letter, emeralds on yellow gold
+    hang(CLAY)
+    g = metal("yellow")
+    e = pave_plate(text_curve("A", 3.3), 0.26, 0.068, g, mat_melee("emerald")); post(e, (0, 0.42, 2.0), (90, 0, 0))
+    cuban(drape(2.3, 6.0, 3.42, 0.62), (0, -1, 0), g, melee(), L=0.50, r=0.04)
+    bail(g, 3.30, 0.20, 0.045, 0.48)
+    camera((0.6, -11.5, 3.5), (0.03, 0.4, 2.85), 74, (0, 0.3, 2.0), 5)
+elif name == "buckle-ruby":     # platinum, ruby star
+    stage(CREAM, 36, 215, 24)
+    g, w = metal("platinum"), melee()
+    cu = outline([rrect(7.6, 5.4, 0.9)]); cu.extrude, cu.bevel_depth, cu.bevel_resolution = 0.10, 0.06, 4; cu.materials.append(principled("brushed", METALS["platinum"], 0.30, 1.0))
+    b = bpy.data.objects.new("plate", cu); bpy.context.collection.objects.link(b)
+    f = pave_plate(outline([rrect(7.6, 5.4, 0.9), rrect(6.55, 4.35, 0.5)]), 0.36, 0.118, g, w, 0.05); f.location.z = 0.32
+    st = pave_plate(outline([star(2.0)]), 0.3, 0.10, g, mat_melee("ruby")); st.location.z = 0.42
+    belt = outline([rrect(40, 3.7, 0.1)]); belt.extrude, belt.bevel_depth = 0.12, 0.06; belt.materials.append(principled("leather", (0.10, 0.045, 0.022), 0.5, bump=((9, 0.35, 0.05), (40, 0.2, 0.02))))
+    bo = bpy.data.objects.new("belt", belt); bpy.context.collection.objects.link(bo); bo.location.z = -0.32
+    e = parent("buckle", [b, f, st, bo]); e.rotation_euler = (0, 0, R(-20)); e.location = (0, 0, 0.55)
+    camera((-1.0, -20, 24), (0, 0.1, 0.4), 80, (0, -0.4, 0.8), 6)
 
 s.render.filepath = out
 bpy.ops.render.render(write_still=True)

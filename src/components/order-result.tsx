@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { bag } from "@/lib/bag";
+import { saveDraft } from "@/lib/draft";
 import { ORDER_NUMBER, type OrderStatus } from "@/lib/order";
 import { Button, ButtonLink } from "./button";
 import { Bridge } from "./ornament";
@@ -37,7 +38,10 @@ export function OrderResult() {
       const response = await fetch(`/api/checkout/status?order=${order}`, { cache: "no-store" });
       if (response.ok) next = ((await response.json()) as { status: OrderStatus }).status;
     } catch {}
-    if (next === "paid" || next === "pending" || next === "test") bag.clear();
+    if (next === "paid" || next === "pending" || next === "test") {
+      bag.clear();
+      saveDraft(null);
+    }
     setStatus(next);
   }, [order]);
 

@@ -7,17 +7,16 @@ import { Dropdown } from "./dropdown";
 /** One choice from a short list, as a row of outlined options. */
 export function Choices<T extends string>({
   legend,
-  name,
   value,
   options,
   onChange,
 }: {
   legend: string;
-  name: string;
   value: T;
   options: Record<T, string>;
   onChange: (value: T) => void;
 }) {
+  const name = useId();
   return (
     <fieldset>
       <legend className="text-sm font-medium">{legend}</legend>

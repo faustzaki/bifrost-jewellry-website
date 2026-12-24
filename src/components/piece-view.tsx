@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { type Origin, type Piece, origins } from "@/lib/catalog";
 import { bag } from "@/lib/bag";
-import { flyToBag, openCheckout } from "@/lib/checkout-panel";
+import { announceAdded } from "@/lib/checkout-panel";
 import { add, formatIDR, formatUSD } from "@/lib/money";
 import { defaultRing, metals, type Metal } from "@/lib/ring/config";
 import type { Pose } from "@/lib/ring/scene";
@@ -18,21 +18,24 @@ const pose = (): Pose => ({ turn: 34, lift: 22, distance: 6.9, height: 0.46, off
 
 export function PieceView({ piece }: { piece: Piece }) {
   const ring = useRef<RingHandle>(null);
-  const picture = useRef<HTMLDivElement>(null);
+  const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [metal, setMetal] = useState<Metal>(piece.metals[0] ?? "yellow");
   const [origin, setOrigin] = useState<Origin>("natural");
   const [size, setSize] = useState("");
   const [added, setAdded] = useState<"" | "yes" | "full">("");
 
   function addToBag() {
-    const ok = bag.add({
+    const line = {
       slug: piece.slug,
       metal: piece.metals.length ? metal : undefined,
       origin: piece.prices.length > 1 ? origin : undefined,
       size: size || undefined,
-    });
-    setAdded(ok ? "yes" : "full");
-    if (ok && picture.current) flyToBag(picture.current);
+    };
+    if (!bag.add(line)) return setAdded("full");
+    setAdded("yes");
+    announceAdded(line);
+    clearTimeout(rest.current);
+    rest.current = setTimeout(() => setAdded(""), 2600);
   }
 
   const base = (piece.prices.find((p) => p.origin === origin) ?? piece.prices[0]).price;
@@ -41,7 +44,7 @@ export function PieceView({ piece }: { piece: Piece }) {
   const start = { ...piece.model, metal, origin, ...(isRing && size && { size }) };
   const custom = piece.model
     ? `/custom?${new URLSearchParams(Object.entries(start).map(([k, v]) => [k, String(v)]))}`
-    : `/custom/brief?item=${piece.brief ?? { necklaces: "necklace", bracelets: "bracelet", earrings: "earrings", piercings: "earrings" }[piece.category as string] ?? "other"}`;
+    : `/custom/brief?item=${piece.brief ?? { necklaces: "necklace", bracelets: "bracelet", earrings: "earrings", piercings: "earrings" }[piece.category as string] ?? "other"}#request`;
   const cta = piece.category === "stones" ? "Set it in a ring" : "Make it your own";
   const photo = (i: number, eager = false) => (
     <div key={i} className="relative aspect-[4/5] overflow-hidden rounded-sm bg-line">
@@ -59,9 +62,7 @@ export function PieceView({ piece }: { piece: Piece }) {
 
   return (
     <div className="grid gap-10 pb-20 lg:grid-cols-12 lg:gap-8 lg:pb-32">
-      <div ref={picture} className="lg:col-span-7">
-        {photo(0, true)}
-      </div>
+      <div className="lg:col-span-7">{photo(0, true)}</div>
 
       <div className="lg:col-span-4 lg:col-start-9 lg:row-span-2">
         <div className="lg:sticky lg:top-[calc(var(--bar)+2rem)] lg:transition-[top] lg:duration-500">
@@ -84,28 +85,23 @@ export function PieceView({ piece }: { piece: Piece }) {
               </fieldset>
             )}
             {piece.prices.length > 1 && (
-              <Choices legend="Stone origin" name="origin" value={origin} options={origins} onChange={setOrigin} />
+              <Choices legend="Stone origin" value={origin} options={origins} onChange={setOrigin} />
             )}
             {piece.size && <SizeSelect {...piece.size} value={size} onChange={setSize} />}
           </div>
 
           <div className="mt-9 grid gap-3">
             <Button wide onClick={addToBag}>
-              {added ? "Add another" : "Add to bag"}
+              <span key={added} className="swap">
+                {added === "yes" ? "Added" : "Add to bag"}
+              </span>
             </Button>
             <Link href={custom} className="inline-flex min-h-11 items-center justify-self-center text-accent">
               <span className="link">{cta}</span>
             </Link>
           </div>
-          <p role="status" className="text-sm">
-            {added === "yes" && (
-              <>
-                Added to your bag.{" "}
-                <button type="button" onClick={openCheckout} className="link-on cursor-pointer text-accent">
-                  Go to checkout
-                </button>
-              </>
-            )}
+          <p role="status" className={added === "full" ? "text-sm" : "sr-only"}>
+            {added === "yes" && `${piece.name} added to your bag.`}
             {added === "full" && "Your bag is full. Check out first, or remove a piece."}
           </p>
           <p className="mt-4 text-sm text-ink-muted">Made to order for you.</p>
