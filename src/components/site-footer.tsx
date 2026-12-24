@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { boutique } from "@/lib/boutique";
 import { StarRule } from "./ornament";
-import { type Category, SAMPLE_DATA, categories } from "@/lib/catalog";
+import { type Category, categories } from "@/lib/catalog";
 
 const columns = [
   {
@@ -66,19 +67,16 @@ export function SiteFooter() {
         <div className="grid gap-3 py-8 text-sm lg:grid-cols-12 lg:gap-8">
           <h2 className="font-medium lg:col-span-5">Boutique</h2>
           <p className="text-canvas/80 lg:col-span-7">
+            {boutique.street}, {boutique.city}.{" "}
             <Link href="/#boutique" className="link-on">
-              Visits open soon
+              Hours and map
             </Link>
-            . The address, hours and contact details will be listed here.
           </p>
         </div>
 
         <div className="flex flex-col gap-2 border-t border-canvas/20 py-8 text-sm text-canvas/70 lg:flex-row lg:justify-between lg:gap-8">
           <p>© 2026 Bifrost Jewellery</p>
-          <p>
-            Images and film are computer renderings, not photographs of finished pieces.
-            {SAMPLE_DATA && " Prices are sample data."}
-          </p>
+          <p>Images and film are computer renderings, not photographs of finished pieces.</p>
         </div>
       </div>
     </footer>

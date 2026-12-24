@@ -1,16 +1,15 @@
 import Image from "next/image";
-import boutique from "@/assets/boutique.jpg";
 import hero from "@/assets/hero.jpg";
 import stones from "@/assets/stones.jpg";
 import Link from "next/link";
 import { FromPrice } from "@/components/from-price";
+import { Boutique } from "@/components/boutique";
 import { ButtonLink } from "@/components/button";
 import { HeroVideo } from "@/components/hero-video";
-import { Bridge, StarRule } from "@/components/ornament";
+import { StarRule } from "@/components/ornament";
 import { PageShell } from "@/components/page-shell";
 import { PieceFigure } from "@/components/piece-figure";
 import { RingStage } from "@/components/ring-stage";
-import { SampleNotice } from "@/components/sample-notice";
 import { type Category, categories, findPiece } from "@/lib/catalog";
 
 const container = "mx-auto max-w-[100rem] px-5 lg:px-12";
@@ -110,7 +109,6 @@ export default function Home() {
             <p className="mt-6 max-w-xs text-lg text-ink-muted">
               From a single stone on a plain band to a full diamond chain.
             </p>
-            <SampleNotice className="mt-6 max-w-xs" />
           </div>
           <div className="lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1">
             <HomePiece slug="solitaire-ring" drift={5} sizes="(min-width: 1024px) 56vw, 100vw" />
@@ -219,32 +217,7 @@ export default function Home() {
         </ul>
       </section>
 
-      <section id="boutique" aria-labelledby="boutique-title" className="relative overflow-hidden bg-line lg:h-screen">
-        <div
-          data-parallax="5"
-          className="relative aspect-[5/4] lg:absolute lg:inset-x-0 lg:-top-[7%] lg:aspect-auto lg:h-[114%]"
-        >
-          <Image
-            src={boutique}
-            alt="Ring displayed on a plinth inside an arched plaster niche"
-            fill
-            sizes="100vw"
-            placeholder="blur"
-            className="object-cover max-lg:object-[18%_50%]"
-          />
-        </div>
-        <div className={`${container} relative flex h-full items-center py-16 lg:justify-end lg:py-0`}>
-          <div className="max-w-md lg:w-[34vw]">
-            <Bridge className="mb-8 w-28 text-accent lg:w-36" />
-            <h2 id="boutique-title" className={h2}>
-              Visit the boutique
-            </h2>
-            <p className="mt-6 text-lg text-ink">
-              See the pieces in person, at your own pace. Online appointment booking is not open yet.
-            </p>
-          </div>
-        </div>
-      </section>
+      <Boutique />
     </PageShell>
   );
 }

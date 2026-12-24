@@ -98,26 +98,26 @@ html.lenis body {
 }
 
 /* Mobile menu: a curtain that comes down, its lines rising into place behind it. */
-.menu {
+.curtain {
   clip-path: inset(0 0 100% 0);
 }
-.menu[open] {
+.curtain[open] {
   clip-path: inset(0);
 }
-.menu::backdrop {
+.curtain::backdrop {
   background: transparent;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .menu {
+  .curtain {
     transition:
       clip-path 480ms cubic-bezier(0.7, 0, 0.3, 1),
       overlay 480ms allow-discrete,
       display 480ms allow-discrete;
   }
-  .menu[open] {
+  .curtain[open] {
     transition-duration: 760ms;
   }
-  .menu .menu-line {
+  .curtain .menu-line {
     display: block;
     opacity: 0;
     transform: translateY(1.5rem);
@@ -125,7 +125,7 @@ html.lenis body {
       opacity 200ms,
       transform 200ms;
   }
-  .menu[open] .menu-line {
+  .curtain[open] .menu-line {
     opacity: 1;
     transform: none;
     transition:
@@ -133,14 +133,56 @@ html.lenis body {
       transform 800ms var(--ease-quiet) calc(260ms + var(--i, 0) * 60ms);
   }
   @starting-style {
-    .menu[open] {
+    .curtain[open] {
       clip-path: inset(0 0 100% 0);
     }
-    .menu[open] .menu-line {
+    .curtain[open] .menu-line {
       opacity: 0;
       transform: translateY(1.5rem);
     }
   }
+}
+
+/* The checkout dims the page it hangs over */
+.curtain-dim::backdrop {
+  background: color-mix(in srgb, var(--color-navy) 62%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .curtain-dim::backdrop {
+    opacity: 0;
+    transition:
+      opacity 480ms,
+      overlay 480ms allow-discrete,
+      display 480ms allow-discrete;
+  }
+  .curtain-dim[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .curtain-dim[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* Headings are printed with the same worn ink as the wordmark. The grain grows with the type. */
+.font-display {
+  mask: url("/brand/print.webp") 0 0 / 4.2em repeat;
+  /* A mask ends at the box, but tails and the hook of the J reach past it. Widen the box, not the layout. */
+  padding-inline: 0.14em;
+  margin-inline: -0.14em;
+}
+.font-display:not(.row-link) {
+  padding-bottom: 0.32em;
+  margin-bottom: -0.32em;
+}
+.font-display :is(.star) {
+  mask: none;
+}
+
+.map {
+  border: 0;
+  filter: grayscale(1) contrast(1.05) brightness(1.04) sepia(0.25) hue-rotate(185deg) saturate(1.5);
 }
 
 /* Both marks are masks, so they take the text color of wherever they sit. */
@@ -493,9 +535,9 @@ html.lenis body {
   }
 }
 
-/* Dropdown list: unrolls from the field */
+/* Dropdown list: unrolls from the field. Closed, it takes no room, so panels do not scroll for it. */
 .dropdown {
-  visibility: hidden;
+  display: none;
   opacity: 0;
   clip-path: inset(0 0 100% 0);
   scrollbar-width: thin;
@@ -503,18 +545,25 @@ html.lenis body {
   transition:
     clip-path 260ms var(--ease-quiet),
     opacity 200ms,
-    visibility 0s 260ms;
+    display 260ms allow-discrete;
 }
 .dropdown[data-up] {
   clip-path: inset(100% 0 0 0);
 }
 .dropdown[data-open-list] {
-  visibility: visible;
+  display: block;
   opacity: 1;
   clip-path: inset(0);
-  transition:
-    clip-path 420ms var(--ease-quiet),
-    opacity 160ms;
+  transition-duration: 420ms, 160ms, 420ms;
+}
+@starting-style {
+  .dropdown[data-open-list] {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  .dropdown[data-open-list][data-up] {
+    clip-path: inset(100% 0 0 0);
+  }
 }
 
 /* A double hairline, like the mount of an old print */

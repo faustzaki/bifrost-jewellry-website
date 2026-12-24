@@ -8,7 +8,7 @@ export function PageShell({ overlay = false, children }: { overlay?: boolean; ch
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-5 focus:z-30 focus:bg-surface focus:px-4 focus:py-3 focus:text-ink"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-5 focus:z-40 focus:bg-surface focus:px-4 focus:py-3 focus:text-ink"
       >
         Skip to content
       </a>

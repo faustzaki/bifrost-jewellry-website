@@ -31,7 +31,7 @@ import type { Metal, RingConfig } from "./ring/config";
 
 /**
  * SAMPLE DATA. Every price, weight and grade below is a placeholder, not a real product.
- * Replace them with the real catalogue, then set this to false to remove the notice on the pages.
+ * While this is true, live payment keys are ignored. Set it to false only once the real catalogue is in.
  */
 export const SAMPLE_DATA = true;
 

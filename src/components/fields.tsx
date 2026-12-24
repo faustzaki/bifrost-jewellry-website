@@ -62,6 +62,7 @@ export function SizeSelect({
       value={value}
       onChange={onChange}
       placeholder="Not sure yet"
+      className="max-w-60"
       optional
       aside={
         guide && (
@@ -75,7 +76,7 @@ export function SizeSelect({
 }
 
 const control =
-  "mt-3 h-12 w-full rounded-sm border bg-surface px-4 text-base transition-colors duration-300 hover:border-accent focus:border-accent";
+  "mt-2 h-11 w-full rounded-sm border bg-surface px-4 text-base transition-colors duration-300 hover:border-accent focus:border-accent";
 
 export function TextField({
   id,
@@ -89,6 +90,7 @@ export function TextField({
   type,
   autoComplete = "off",
   inputMode,
+  className = "max-w-sm",
 }: {
   id: string;
   label: string;
@@ -96,11 +98,12 @@ export function TextField({
   value: string;
   onChange: (value: string) => void;
   max: number;
-  long?: boolean;
+  long?: boolean | "short";
   error?: string;
   type?: string;
   autoComplete?: string;
   inputMode?: "numeric" | "tel" | "email";
+  className?: string;
 }) {
   const props = {
     id,
@@ -115,12 +118,12 @@ export function TextField({
   };
   const edge = error ? "border-error" : "border-ink-muted/50";
   return (
-    <div>
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className={className}>
+      <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
       {long ? (
-        <textarea {...props} rows={5} className={`${control} h-auto py-3 ${edge}`} />
+        <textarea {...props} rows={long === "short" ? 2 : 5} className={`${control} h-auto py-3 ${edge}`} />
       ) : (
         <input {...props} type={type} className={`${control} ${edge}`} />
       )}

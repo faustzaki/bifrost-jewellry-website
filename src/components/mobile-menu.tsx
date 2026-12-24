@@ -61,7 +61,7 @@ export function MobileMenu() {
         ref={dialog}
         aria-label="Menu"
         onClose={() => setOpen(false)}
-        className="menu on-dark fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-navy text-canvas"
+        className="curtain on-dark fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-navy text-canvas"
       >
         <div className="flex min-h-full flex-col px-5 pb-8 pt-3">
           <div className="flex items-center justify-between">

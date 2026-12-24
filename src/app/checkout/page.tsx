@@ -8,7 +8,9 @@ export const metadata: Metadata = { title: "Checkout", description: "Review your
 export default function CheckoutPage() {
   return (
     <PageShell>
-      <CheckoutForm mode={paymentMode()} />
+      <div className="min-h-[60vh] py-6 lg:py-10">
+        <CheckoutForm mode={paymentMode()} />
+      </div>
     </PageShell>
   );
 }

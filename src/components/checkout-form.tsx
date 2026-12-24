@@ -13,23 +13,25 @@ import { Dropdown } from "./dropdown";
 import { TextField } from "./fields";
 import { Bridge } from "./ornament";
 
-const blank = { name: "", email: "", phone: "", address: "", city: "", province: "", postal: "", note: "" };
+const blank = { name: "", email: "", phone: "", address: "", city: "", province: "", postal: "" };
 type Field = keyof typeof blank;
-const order: Field[] = ["name", "email", "phone", "address", "city", "province", "postal", "note"];
+const order: Field[] = ["name", "email", "phone", "address", "city", "province", "postal"];
 
 const deliveries = {
   courier: {
     label: "Insured courier",
-    text: "To an address in Indonesia, signed for on arrival. Included in the price.",
+    text: "Within Indonesia, signed for on arrival.",
   },
-  boutique: { label: "Collect at the boutique", text: "We arrange a time with you when the piece is ready." },
+  boutique: { label: "Collect at the boutique", text: "We arrange a time when it is ready." },
 };
 const methods = {
-  online: { label: "Pay online", text: "Card, virtual account, QRIS or e-wallet, on the secure page of Midtrans." },
-  transfer: { label: "Bank transfer", text: "Transfer by hand. We confirm once the amount has arrived." },
+  online: { label: "Pay online", text: "Card, bank account, QRIS or e-wallet." },
+  transfer: { label: "Bank transfer", text: "We confirm once it has arrived." },
 };
 
-export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
+/** Used in the panel under the header, and on /checkout for direct links. */
+export function CheckoutForm({ mode, onLeave }: { mode: "off" | "sandbox" | "live"; onLeave?: () => void }) {
+  const Heading = onLeave ? "h2" : "h1";
   const router = useRouter();
   const lines = useBag()
     .map(priceLine)
@@ -64,7 +66,7 @@ export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
     e.preventDefault();
     if (sending) return;
     setFailure("");
-    const customer = customerSchema.safeParse({ ...values, note: values.note || undefined, delivery, method });
+    const customer = customerSchema.safeParse({ ...values, delivery, method });
     if (!customer.success) {
       const found: typeof errors = {};
       for (const issue of customer.error.issues) found[issue.path[0] as Field] ??= issue.message;
@@ -90,6 +92,7 @@ export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
         return; // stays busy until the payment page takes over
       }
       setSending(false); // this page stays alive in the background
+      onLeave?.();
       router.push(`/order/complete?order=${body.order}`);
     } catch (error) {
       const known = error instanceof Error && !(error instanceof TypeError) && error.message;
@@ -100,30 +103,38 @@ export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
 
   if (!lines.length)
     return (
-      <div className="mx-auto max-w-[100rem] px-5 py-24 text-center lg:px-12 lg:py-40">
-        <Bridge className="mx-auto w-32 text-accent" />
-        <h1 className="mt-10 font-display text-5xl leading-none">Your bag is empty</h1>
-        <p className="mx-auto mt-5 max-w-sm text-ink-muted">Pieces you add will wait here until you are ready.</p>
-        <ButtonLink href="/pieces" className="mt-9">
-          See the jewellery
-        </ButtonLink>
+      <div className="px-5 py-20 text-center lg:py-24">
+        <Bridge className="mx-auto w-28 text-accent" />
+        <Heading className="mt-8 font-display text-4xl leading-none">Your bag is empty</Heading>
+        <p className="mx-auto mt-4 max-w-sm text-ink-muted">Pieces you add will wait here until you are ready.</p>
+        <div onClick={onLeave}>
+          <ButtonLink href="/pieces" className="mt-7">
+            See the jewellery
+          </ButtonLink>
+        </div>
       </div>
     );
 
   return (
-    <div className="mx-auto max-w-[100rem] px-5 py-14 lg:px-12 lg:py-20">
-      <h1 className="font-display text-5xl leading-none lg:text-[5.5rem]">Checkout</h1>
-      {mode !== "live" && (
-        <p className="mt-6 max-w-xl border-l-2 border-accent pl-4 text-sm">
-          <strong className="font-medium">Test mode.</strong> Prices are samples and no real money is taken.
-          {mode === "off" && " You can walk through the whole order, but nothing is sent to us yet."}
-        </p>
-      )}
-      <form ref={form} noValidate onSubmit={submit} className="mt-12 grid gap-14 lg:mt-16 lg:grid-cols-12 lg:gap-8">
-        <div className="grid content-start gap-14 lg:col-span-6">
+    <div className="mx-auto max-w-[66rem] px-5 pb-12 pt-5 lg:px-8 lg:pb-10 lg:pt-8">
+      <div className="flex min-h-9 flex-wrap items-baseline gap-x-5 gap-y-1 pr-12">
+        <Heading className="font-display text-4xl leading-none">Checkout</Heading>
+        {mode !== "live" && (
+          <p className="text-sm text-ink-muted">
+            Test mode: {mode === "off" ? "nothing is charged or sent." : "no real money is taken."}
+          </p>
+        )}
+      </div>
+      <form
+        ref={form}
+        noValidate
+        onSubmit={submit}
+        className="mt-7 grid gap-10 lg:grid-cols-[minmax(0,1fr)_21.5rem] lg:gap-12"
+      >
+        <div className="grid content-start gap-8 lg:gap-7">
           <Part title="Your details">
-            <TextField {...field("name")} label="Full name" max={80} autoComplete="name" />
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <TextField {...field("name")} label="Full name" max={80} autoComplete="name" className="" />
               <TextField
                 {...field("email")}
                 label="Email"
@@ -131,8 +142,17 @@ export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
                 inputMode="email"
                 max={120}
                 autoComplete="email"
+                className=""
               />
-              <TextField {...field("phone")} label="Phone" type="tel" inputMode="tel" max={20} autoComplete="tel" />
+              <TextField
+                {...field("phone")}
+                label="Phone"
+                type="tel"
+                inputMode="tel"
+                max={20}
+                autoComplete="tel"
+                className=""
+              />
             </div>
           </Part>
 
@@ -145,23 +165,29 @@ export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
               onChange={setDelivery}
             />
             {delivery === "courier" && (
-              <>
+              <div className="grid gap-4 sm:grid-cols-6">
                 <TextField
                   {...field("address")}
                   label="Street and house number"
                   max={200}
                   autoComplete="street-address"
+                  className="sm:col-span-4"
                 />
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <TextField {...field("city")} label="City or regency" max={60} autoComplete="address-level2" />
-                  <TextField
-                    {...field("postal")}
-                    label="Postal code"
-                    inputMode="numeric"
-                    max={5}
-                    autoComplete="postal-code"
-                  />
-                </div>
+                <TextField
+                  {...field("postal")}
+                  label="Postal code"
+                  inputMode="numeric"
+                  max={5}
+                  autoComplete="postal-code"
+                  className="max-w-36 sm:col-span-2"
+                />
+                <TextField
+                  {...field("city")}
+                  label="City or regency"
+                  max={60}
+                  autoComplete="address-level2"
+                  className="sm:col-span-3"
+                />
                 <Dropdown
                   field="province"
                   value={values.province}
@@ -173,10 +199,10 @@ export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
                   label="Province"
                   options={provinces}
                   placeholder="Choose a province"
+                  className="sm:col-span-3"
                 />
-              </>
+              </div>
             )}
-            <TextField {...field("note")} label="Note for us (optional)" max={300} long />
           </Part>
 
           <Part title="Payment">
@@ -190,33 +216,29 @@ export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
           </Part>
         </div>
 
-        <aside aria-labelledby="bag-title" className="lg:col-span-5 lg:col-start-8">
-          <div className="mount px-6 pb-8 pt-9 sm:px-9 lg:sticky lg:top-8">
-            <h2 id="bag-title" className="font-display text-3xl">
-              Your bag
-            </h2>
-            <ul className="mt-4">
+        <aside aria-label="Your bag" className="self-start lg:sticky lg:top-6">
+          <div className="mount px-5 pb-6 pt-6">
+            <ul className="-mt-3">
               {lines.map((l) => {
                 const id = lineId(l);
                 return (
-                  <li key={id} className="grid grid-cols-[4.5rem_1fr] gap-4 border-b border-line py-5">
-                    <Link
-                      href={`/pieces/${l.slug}`}
-                      tabIndex={-1}
-                      aria-hidden="true"
-                      className="relative aspect-[4/5] overflow-hidden rounded-sm bg-line"
-                    >
-                      <Image src={l.piece.images[0].src} alt="" fill sizes="72px" className="object-cover" />
-                    </Link>
+                  <li key={id} className="grid grid-cols-[3.5rem_1fr] gap-3.5 border-b border-line py-3.5">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-line">
+                      <Image src={l.piece.images[0].src} alt="" fill sizes="56px" className="object-cover" />
+                    </div>
                     <div>
-                      <div className="flex flex-wrap justify-between gap-x-4">
-                        <Link href={`/pieces/${l.slug}`} className="font-display text-xl leading-tight">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <Link
+                          href={`/pieces/${l.slug}`}
+                          onClick={onLeave}
+                          className="font-display text-lg leading-tight"
+                        >
                           <span className="link">{l.piece.name}</span>
                         </Link>
-                        <p className="tabular-nums">{formatIDR(l.total.idr)}</p>
+                        <p className="shrink-0 text-sm tabular-nums">{formatIDR(l.total.idr)}</p>
                       </div>
-                      <p className="mt-1 text-sm text-ink-muted">{describe(l)}</p>
-                      <div className="mt-2 -ml-3 flex items-center text-sm">
+                      <p className="mt-0.5 text-xs text-ink-muted">{describe(l)}</p>
+                      <div className="-mb-2 -ml-3 flex items-center text-sm">
                         <Step
                           label={`One fewer ${l.piece.name}`}
                           disabled={l.quantity === 1}
@@ -224,7 +246,7 @@ export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
                         >
                           <path d="M3.5 8h9" />
                         </Step>
-                        <span aria-label="Quantity" className="w-5 text-center tabular-nums">
+                        <span aria-label="Quantity" className="w-4 text-center tabular-nums">
                           {l.quantity}
                         </span>
                         <Step
@@ -249,27 +271,25 @@ export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
                 );
               })}
             </ul>
-            <dl className="mt-5 grid grid-cols-[1fr_auto] gap-y-2 text-sm">
+            <dl className="mt-4 grid grid-cols-[auto_1fr] items-baseline gap-y-1 text-sm">
               <dt className="text-ink-muted">Delivery</dt>
               <dd className="text-right">Included</dd>
-              <dt className="mt-3 self-baseline text-base">Total</dt>
-              <dd className="mt-3 text-right tabular-nums">
-                <span className="block text-2xl">{formatIDR(total.idr)}</span>
-                <span className="text-ink-muted">about {formatUSD(total.usd)}</span>
-              </dd>
+              <dt className="text-base">Total</dt>
+              <dd className="text-right text-xl tabular-nums">{formatIDR(total.idr)}</dd>
+              <dt className="sr-only">In dollars</dt>
+              <dd className="col-span-2 text-right text-ink-muted tabular-nums">about {formatUSD(total.usd)}</dd>
             </dl>
-            <Button type="submit" wide disabled={sending} className="mt-7">
+            <Button type="submit" wide disabled={sending} className="mt-5">
               {sending
                 ? "One moment"
                 : mode === "off" || method === "transfer"
                   ? "Place test order"
                   : `Pay ${formatIDR(total.idr)}`}
             </Button>
-            <p role="alert" className="mt-4 text-sm text-error empty:hidden">
+            <p role="alert" className="mt-3 text-sm text-error empty:hidden">
               {failure ||
                 (Object.values(errors).some(Boolean) ? "Some details are missing. They are marked in the form." : "")}
             </p>
-            <p className="mt-4 text-sm text-ink-muted">Charged in rupiah. The dollar amount is a guide.</p>
           </div>
         </aside>
       </form>
@@ -279,11 +299,11 @@ export function CheckoutForm({ mode }: { mode: "off" | "sandbox" | "live" }) {
 
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="grid gap-6">
-      <h2 className="flex items-center gap-4 font-display text-3xl after:h-px after:flex-1 after:bg-line">
-        <span className="star size-4 text-accent" />
+    <section aria-label={title} className="grid gap-4">
+      <h3 className="flex items-center gap-3 text-base font-medium after:h-px after:flex-1 after:bg-line">
+        <span className="star size-3.5 text-accent" />
         {title}
-      </h2>
+      </h3>
       {children}
     </section>
   );
@@ -308,7 +328,7 @@ function Cards<T extends string>({
       {(Object.entries(options) as [T, { label: string; text: string }][]).map(([id, o]) => (
         <label
           key={id}
-          className="cursor-pointer rounded-sm border border-ink-muted/50 bg-surface p-5 transition-colors duration-300 hover:border-accent has-checked:border-accent has-checked:ring-1 has-checked:ring-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent"
+          className="cursor-pointer rounded-sm border border-ink-muted/50 bg-surface px-4 py-3 transition-colors duration-300 hover:border-accent has-checked:border-accent has-checked:ring-1 has-checked:ring-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent"
         >
           <input
             type="radio"
@@ -322,7 +342,7 @@ function Cards<T extends string>({
             {o.label}
             <span className="star size-4 -rotate-90 scale-0 transition-transform duration-500 ease-quiet" />
           </span>
-          <span className="mt-1.5 block text-sm text-ink-muted">{o.text}</span>
+          <span className="mt-0.5 block text-sm leading-snug text-ink-muted">{o.text}</span>
         </label>
       ))}
     </fieldset>

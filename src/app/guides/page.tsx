@@ -36,7 +36,7 @@ export default function GuidesPage() {
 
         <section
           id="size"
-          className="mt-16 grid scroll-mt-8 gap-10 border-t border-line pt-12 lg:mt-24 lg:grid-cols-12 lg:gap-8"
+          className="mt-16 grid scroll-mt-28 gap-10 border-t border-line pt-12 lg:mt-24 lg:grid-cols-12 lg:gap-8"
         >
           <div className="lg:col-span-5">
             <h2 className="font-display text-5xl leading-none">Ring sizes</h2>
@@ -80,7 +80,7 @@ export default function GuidesPage() {
 
         <section
           id="care"
-          className="mt-24 grid scroll-mt-8 gap-10 border-t border-line pt-12 lg:mt-32 lg:grid-cols-12 lg:gap-8"
+          className="mt-24 grid scroll-mt-28 gap-10 border-t border-line pt-12 lg:mt-32 lg:grid-cols-12 lg:gap-8"
         >
           <h2 className="font-display text-5xl leading-none lg:col-span-5">Jewellery care</h2>
           <dl className="lg:col-span-6 lg:col-start-7">

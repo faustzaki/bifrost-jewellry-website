@@ -41,10 +41,10 @@ export function PieceFigure({
         </div>
       </div>
       <div className="mt-5">
-        <Heading className="font-display text-3xl">
+        <Heading className="font-display text-3xl leading-tight">
           <span className="link">{name}</span>
         </Heading>
-        <div className={`mt-1.5 text-sm ${dark ? "text-canvas/75" : "text-ink-muted"}`}>{note}</div>
+        <div className={`mt-4 text-sm ${dark ? "text-canvas/75" : "text-ink-muted"}`}>{note}</div>
       </div>
     </Link>
   );

@@ -9,7 +9,7 @@ npm run dev    # http://localhost:3000
 
 Current state: homepage, 22 pieces in 9 categories, custom ring designer, custom brief and guides. Bag and checkout work in test mode. No database or booking yet.
 
-**Sample data:** prices and specifications in `src/lib/catalog.ts` are placeholders. Replace them, then set `SAMPLE_DATA` to `false` to remove the notice.
+**Placeholders:** prices and specifications in `src/lib/catalog.ts` and the address in `src/lib/boutique.ts`. Nothing on the pages marks them, so replace them before launch. Set `SAMPLE_DATA` to `false` only then; until that, live payment keys are ignored.
 
 ## Images, video and 3D
 

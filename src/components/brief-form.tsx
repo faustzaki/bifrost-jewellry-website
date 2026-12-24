@@ -48,7 +48,7 @@ export function BriefForm() {
 
   return (
     <div className="mx-auto max-w-[100rem] lg:grid lg:grid-cols-12 lg:gap-8 lg:px-12">
-      <div className="relative aspect-[5/4] overflow-hidden bg-line lg:sticky lg:top-8 lg:col-span-7 lg:my-8 lg:aspect-auto lg:h-[calc(100vh-4rem)] lg:rounded-sm">
+      <div className="relative aspect-[5/4] overflow-hidden bg-line lg:sticky lg:top-[calc(var(--bar)+2rem)] lg:transition-[top] lg:duration-500 lg:col-span-7 lg:my-8 lg:aspect-auto lg:h-[calc(100vh-9.5rem)] lg:rounded-sm">
         <Image
           key={item}
           src={pictures[item]}

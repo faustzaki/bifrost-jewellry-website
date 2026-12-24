@@ -3,7 +3,6 @@ import { ButtonLink } from "@/components/button";
 import { FromPrice } from "@/components/from-price";
 import { PageShell } from "@/components/page-shell";
 import { PieceFigure } from "@/components/piece-figure";
-import { SampleNotice } from "@/components/sample-notice";
 import { type Category, categories, inCategory } from "@/lib/catalog";
 
 export const metadata: Metadata = {
@@ -19,10 +18,12 @@ export default function PiecesPage() {
       <div className="mx-auto max-w-[100rem] px-5 pt-14 lg:px-12 lg:pt-20">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <h1 className="font-display text-5xl leading-none lg:text-[5.5rem]">Jewellery</h1>
-          <SampleNotice className="max-w-md" />
         </div>
       </div>
-      <nav aria-label="Categories" className="sticky top-0 z-10 mt-8 border-b border-line bg-canvas lg:mt-12">
+      <nav
+        aria-label="Categories"
+        className="sticky top-(--bar) z-10 mt-8 transition-[top] duration-500 ease-quiet border-b border-line bg-canvas lg:mt-12"
+      >
         <ul className="mx-auto flex max-w-[100rem] gap-7 overflow-x-auto px-5 text-sm [scrollbar-width:none] lg:gap-9 lg:px-12">
           {list.map(([id, label]) => (
             <li key={id}>
@@ -46,7 +47,7 @@ export default function PiecesPage() {
               key={id}
               id={id}
               aria-labelledby={`${id}-title`}
-              className={`${late.has(id) ? "lg:order-2" : ""} scroll-mt-12 pt-14 lg:pt-20 ${span}`}
+              className={`${late.has(id) ? "lg:order-2" : ""} scroll-mt-32 pt-14 lg:pt-20 ${span}`}
             >
               <h2 id={`${id}-title`} className="font-display text-4xl leading-none text-accent lg:text-5xl">
                 {label}

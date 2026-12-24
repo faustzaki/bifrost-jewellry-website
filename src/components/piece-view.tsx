@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { type Origin, type Piece, origins } from "@/lib/catalog";
 import { bag } from "@/lib/bag";
+import { flyToBag, openCheckout } from "@/lib/checkout-panel";
 import { add, formatIDR, formatUSD } from "@/lib/money";
 import { defaultRing, metals, type Metal } from "@/lib/ring/config";
 import type { Pose } from "@/lib/ring/scene";
@@ -12,12 +13,12 @@ import { Button } from "./button";
 import { Choices, SizeSelect } from "./fields";
 import { RingCanvas, type RingHandle } from "./ring-canvas";
 import { MetalPicker, TurnButton } from "./ring-controls";
-import { SampleNotice } from "./sample-notice";
 
 const pose = (): Pose => ({ turn: 34, lift: 22, distance: 6.9, height: 0.46, offset: 0, tint: 0 });
 
 export function PieceView({ piece }: { piece: Piece }) {
   const ring = useRef<RingHandle>(null);
+  const picture = useRef<HTMLDivElement>(null);
   const [metal, setMetal] = useState<Metal>(piece.metals[0] ?? "yellow");
   const [origin, setOrigin] = useState<Origin>("natural");
   const [size, setSize] = useState("");
@@ -31,6 +32,7 @@ export function PieceView({ piece }: { piece: Piece }) {
       size: size || undefined,
     });
     setAdded(ok ? "yes" : "full");
+    if (ok && picture.current) flyToBag(picture.current);
   }
 
   const base = (piece.prices.find((p) => p.origin === origin) ?? piece.prices[0]).price;
@@ -57,16 +59,17 @@ export function PieceView({ piece }: { piece: Piece }) {
 
   return (
     <div className="grid gap-10 pb-20 lg:grid-cols-12 lg:gap-8 lg:pb-32">
-      <div className="lg:col-span-7">{photo(0, true)}</div>
+      <div ref={picture} className="lg:col-span-7">
+        {photo(0, true)}
+      </div>
 
       <div className="lg:col-span-4 lg:col-start-9 lg:row-span-2">
-        <div className="lg:sticky lg:top-8">
+        <div className="lg:sticky lg:top-[calc(var(--bar)+2rem)] lg:transition-[top] lg:duration-500">
           <h1 className="font-display text-5xl leading-none">{piece.name}</h1>
           <div aria-live="polite" className="mt-5 flex flex-wrap items-baseline gap-x-4 tabular-nums">
             <p className="text-2xl">{formatIDR(price.idr)}</p>
             <p className="text-ink-muted">about {formatUSD(price.usd)}</p>
           </div>
-          <SampleNotice className="mt-5" />
           <p className="mt-6 text-ink-muted">{piece.description}</p>
 
           <div className="mt-8 grid gap-7">
@@ -98,9 +101,9 @@ export function PieceView({ piece }: { piece: Piece }) {
             {added === "yes" && (
               <>
                 Added to your bag.{" "}
-                <Link href="/checkout" className="link-on text-accent">
+                <button type="button" onClick={openCheckout} className="link-on cursor-pointer text-accent">
                   Go to checkout
-                </Link>
+                </button>
               </>
             )}
             {added === "full" && "Your bag is full. Check out first, or remove a piece."}

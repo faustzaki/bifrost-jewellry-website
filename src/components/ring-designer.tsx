@@ -88,7 +88,7 @@ export function RingDesigner() {
 
   return (
     <div className="mx-auto max-w-[100rem] lg:grid lg:grid-cols-12 lg:gap-8 lg:px-12">
-      <div className="sticky top-0 z-10 h-[44svh] border-b border-line bg-canvas lg:col-span-7 lg:h-[calc(100vh-5.5rem)] lg:border-0">
+      <div className="sticky top-(--bar) z-10 h-[44svh] transition-[top] duration-500 ease-quiet border-b border-line bg-canvas lg:col-span-7 lg:h-[calc(100vh-5.5rem)] lg:border-0">
         <RingCanvas
           ref={ring}
           config={{ gem, metal, shape, carat, width, band }}

@@ -14,6 +14,7 @@ export type DropdownProps = {
   optional?: boolean;
   error?: string;
   aside?: React.ReactNode;
+  className?: string;
 };
 
 /** Select-only combobox: arrows, Home, End, typing, Enter, Escape and Tab all behave like a native select. */
@@ -27,6 +28,7 @@ export function Dropdown({
   optional,
   error,
   aside,
+  className = "",
 }: DropdownProps) {
   // Generated ids: Next keeps earlier pages in the document, so fixed ones could collide.
   const base = useId();
@@ -44,7 +46,8 @@ export function Dropdown({
 
   function show(at = Math.max(0, items.indexOf(value))) {
     const box = button.current?.getBoundingClientRect();
-    const room = box ? innerHeight - box.bottom : 999;
+    const panel = button.current?.closest("dialog")?.getBoundingClientRect();
+    const room = box ? Math.min(innerHeight, panel?.bottom ?? innerHeight) - box.bottom : 999;
     setUp(room < 300 && box !== undefined && box.top > room);
     setActive(at);
     setOpen(true);
@@ -97,14 +100,14 @@ export function Dropdown({
   }
 
   return (
-    <div>
+    <div className={className}>
       <div className="flex items-baseline justify-between gap-4">
         <span id={`${base}-label`} className="text-sm font-medium" onClick={() => button.current?.focus()}>
           {label}
         </span>
         {aside}
       </div>
-      <div className="relative mt-3">
+      <div className="relative mt-2">
         <button
           ref={button}
           id={base}
@@ -121,7 +124,7 @@ export function Dropdown({
           onClick={() => (open ? setOpen(false) : show())}
           onKeyDown={onKeyDown}
           onBlur={() => setOpen(false)}
-          className={`flex h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-sm border bg-surface px-4 text-left transition-colors duration-300 hover:border-accent ${open ? "border-accent" : error ? "border-error" : "border-ink-muted/50"}`}
+          className={`flex h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-sm border bg-surface px-4 text-left transition-colors duration-300 hover:border-accent ${open ? "border-accent" : error ? "border-error" : "border-ink-muted/50"}`}
         >
           <span id={`${base}-value`} className={`truncate ${value ? "" : "text-ink-muted"}`}>
             {value || placeholder}
