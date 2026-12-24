@@ -11,7 +11,7 @@ Deliverable: a complete, self-contained `.AGENTS/` documentation folder in that 
 | Topic | Decision |
 |---|---|
 | Doc folder name | `.AGENTS/` (upper) |
-| Stack | Next.js 15 + TypeScript + PostgreSQL |
+| Stack | Next.js 16 + TypeScript + PostgreSQL |
 | Commerce model | **Hybrid** — cart + checkout (pay online) OR request consultation |
 | Diamond offering | **Both** natural + lab-grown |
 | Boutique | Physical boutique exists **+ online appointment booking** |
@@ -19,7 +19,9 @@ Deliverable: a complete, self-contained `.AGENTS/` documentation folder in that 
 | Customer accounts | **Guest checkout + optional account** (register post-purchase OK) |
 | Admin | **In-app admin panel inside the Next.js app** (auth + role) |
 | Language | **English only** — public copy AND documents |
-| Market / payment | **IDR + USD display; Midtrans Snap + manual bank transfer option** |
+| Market / payment | **IDR + USD display; Midtrans Snap + manual bank transfer option**. Orders are charged in IDR only; USD is a display price |
+| Fonts | **Cormorant Garamond + Inter only. No JetBrains Mono** or other monospace display font |
+| Design skill | **Read the `ui-ux-pro-max` skill before any design or UI work** |
 
 ### Conventions to copy (verified this session)
 
@@ -53,7 +55,7 @@ bifrost-jewellery-website/
     ├── DECISIONS/
     │   ├── README.md
     │   ├── _TEMPLATE.md
-    │   ├── 001-nextjs15-app-router-postgres.md
+    │   ├── 001-nextjs16-app-router-postgres.md
     │   ├── 002-quiet-luxury-design-direction.md
     │   ├── 003-hybrid-commerce-model.md
     │   ├── 004-guest-checkout-optional-account.md
@@ -128,7 +130,7 @@ Adapt the sibling `PROJECT_CONTEXT.md` section skeleton (Identity → Descriptio
   - `FR-014` Auth & role-based access control
   - `FR-015` SEO + structured data (`Product`, `Offer`, `LocalBusiness`)
   - `FR-016` Site search
-- Non-Functional Requirements — `NFR-001` Lighthouse Performance ≥ 90 & SEO = 100; `NFR-002` Accessibility ≥ 90, WCAG AA contrast, `prefers-reduced-motion` honoured; `NFR-003` Core Web Vitals LCP < 2.5s / CLS < 0.1 / INP < 200ms; `NFR-004` all money in minor units (IDR/USD) with server-side revalidation at checkout; `NFR-005` PCI scope kept out of app (Midtrans Snap hosted page).
+- Non-Functional Requirements — `NFR-001` Lighthouse Performance ≥ 90 & SEO = 100; `NFR-002` Accessibility ≥ 90, WCAG AA contrast, `prefers-reduced-motion` honoured; `NFR-003` Core Web Vitals LCP < 2.5s / CLS < 0.1 / INP < 200ms; `NFR-004` all money as `BigInt` integers (IDR = whole rupiah, USD = cents) with server-side revalidation at checkout; `NFR-005` PCI scope kept out of app (Midtrans Snap hosted page).
 - Scope — In Scope: the FR list above. Out of Scope (one inline line each, no section): native mobile app; multi-vendor marketplace; AR/virtual try-on; AI chat; auctions/second-hand trade-in; currencies beyond IDR/USD.
 - Success Metrics, Stakeholders, Timeline table (Phase 1 Documentation → Phase 2 Scaffold → Phase 3 Catalog → Phase 4 Commerce → Phase 5 Appointment/Admin → Phase 6 Launch).
 
@@ -136,14 +138,15 @@ Adapt the sibling `PROJECT_CONTEXT.md` section skeleton (Identity → Descriptio
 
 Adapt the sibling `STACK.md` skeleton. Fill exact tables:
 
-- Overview: Frontend `Next.js 15 (App Router)`; Backend `Next.js Route Handlers + Server Actions`; Database `PostgreSQL 16`; Language `TypeScript 5.x (strict)`.
-- Frontend/App packages table with Function column: `next` (App Router), `react` / `react-dom` 19, `typescript`, `tailwindcss` v4, `zod`, `react-hook-form` + `@hookform/resolvers`, `framer-motion`, `lenis`, `@phosphor-icons/react`, `next-auth` (Auth.js v5), `@prisma/client`, `midtrans-client`, `resend`, `sharp`.
+- Overview: Frontend `Next.js 16 (App Router)`; Backend `Next.js Route Handlers + Server Actions`; Database `PostgreSQL 16`; Language `TypeScript 5.x (strict)`.
+- Frontend/App packages table with Function column: `next` 16 (App Router), `react` / `react-dom` 19, `typescript`, `tailwindcss` v4, `zod`, `react-hook-form` + `@hookform/resolvers`, `framer-motion`, `lenis`, `@phosphor-icons/react`, `next-auth` (Auth.js v5), `@prisma/client`, `midtrans-client`, `resend`, `sharp`.
 - Data layer: `prisma` (migrations/seed), `@vercel/blob` (image storage). State: server components + server actions; no global client store.
 - DevOps: npm, Vercel deploy, ESLint + Prettier, Vitest (unit) + Playwright (E2E).
 - Third-party services: Midtrans (payments), Resend (transactional email), Vercel Blob (images), Vercel Analytics. Payment gateway row explicitly records the **bank-transfer manual verification** as an operational path (not a vendor).
-- Fonts table: `Cormorant Garamond` (display serif), `Inter` (body/UI), `JetBrains Mono` (certificate numbers / order & SKU codes).
+- Fonts table: `Cormorant Garamond` (display serif), `Inter` (body/UI). Certificate numbers, order and SKU codes use `Inter` with `tabular-nums` and `slashed-zero`. No monospace font.
 - Environment variables block (names only, no secrets): `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `MIDTRANS_SERVER_KEY`, `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION`, `RESEND_API_KEY`, `EMAIL_FROM`, `BLOB_READ_WRITE_TOKEN`.
-- Compatibility: Node ≥ 20, modern browsers, mobile-first.
+- Compatibility: Node ≥ 22 LTS, modern browsers, mobile-first.
+- Next.js 16 rules (copy into `CODING_RULES.md`): `params`, `searchParams`, `cookies()` and `headers()` are async only; `middleware.ts` is now `proxy.ts`; `revalidateTag()` needs a cacheLife profile as second argument; `next lint` is removed, so run ESLint directly.
 
 ### Step 3 — `GLOSSARY.md`
 
@@ -169,12 +172,16 @@ Adapt the sibling (Next.js) `CODING_RULES.md` skeleton — it is stack-correct. 
 - Next.js/React rules: page files are Server Components; `next/link`, `next/image` (explicit dimensions or `fill` + `sizes`); `generateMetadata()` per page; **prices recomputed server-side** — never trust client-sent amounts; server actions must re-validate with Zod.
 - Styling: Tailwind v4 semantic tokens only (table reproduced from `UI_UX.md §2`); no arbitrary hex in components; no inline `style` except dynamic values; mobile-first.
 - TypeScript: **no `any`**; every domain shape typed in `src/lib/types/`; `async/await` with `try/catch` on all I/O; no `node:*` imports in client components.
-- Money: integer minor units in DB (`price_idr_minor`, `price_usd_minor`); formatting only via `src/lib/money.ts`.
+- Money: Prisma `BigInt` in DB (`price_idr_minor` = whole rupiah, because Midtrans takes whole rupiah; `price_usd_minor` = cents). Never `Int` (caps at about 2.1 billion) or float. JSON has no BigInt, so serialise amounts as strings. Formatting only via `src/lib/money.ts`.
 - a11y, performance, git workflow (Conventional Commits, English messages), testing standards (Vitest ≥ 80% on `src/lib/`, Playwright happy paths).
 
 ### Step 5 — `UI_UX.md` (design system — the quiet-luxury source of truth)
 
-Adapt the sibling UI_UX skeleton but this file is fully bespoke. Must contain:
+Adapt the sibling UI_UX skeleton but this file is fully bespoke.
+
+**Required before any design or UI work:** read the `ui-ux-pro-max` skill (source: `github.com/nextlevelbuilder/ui-ux-pro-max-skill`, installed under `.claude/skills/`). If it is not installed, stop and ask the user. Where the skill suggests something that conflicts with the locked decisions (quiet luxury, the tokens below, the two fonts), the locked decisions win. State this rule at the top of `UI_UX.md`, in `AGENTS.md`, and in `PROMPTS/UI_PROMPT.md`.
+
+Must contain:
 
 - **§1 Design principles:** restraint; whitespace as structure; one hero image per view; no discount/loud retail language; jewellery photography carries the page; motion is quiet.
 - **§2 Color tokens** — exact values (contrast-verified, WCAG AA):
@@ -186,14 +193,14 @@ Adapt the sibling UI_UX skeleton but this file is fully bespoke. Must contain:
   | `--ql-ink` | `#1A1A1A` | primary text | 16.42:1 on canvas ✅ AA/AAA |
   | `--ql-ink-muted` | `#6B6259` | secondary text | 5.63:1 on canvas ✅ AA |
   | `--ql-line` | `#E7E2DA` | hairlines, borders | non-text |
-  | `--ql-gold` | `#9C7C3F` | ornament / display-size accent only | 3.69:1 on canvas — **≥24px only**; 7.26:1 on ink ✅ |
+  | `--ql-gold` | `#9C7C3F` | ornament / display-size accent only | 3.69:1 on canvas, 4.45:1 on ink: **≥24px only on both** |
   | `--ql-gold-deep` | `#7C6236` | gold **small text** on canvas | 5.42:1 ✅ AA |
-  | `--ql-ink-surface` | `#1A1A1A` | dark editorial blocks / footer | white text 16.42:1 ✅ |
+  | `--ql-ink-surface` | `#1A1A1A` | dark editorial blocks / footer | white text 17.40:1 ✅ |
   | `--ql-success` | `#15803D` | success | — |
   | `--ql-error` | `#B3261E` | error | — |
 
-  Rule lines: gold NEVER as normal-size text on canvas (use `--ql-gold-deep`); no pure black `#000`; no gradients as decoration.
-- **§3 Typography:** `Cormorant Garamond` display (weights 400/500), `Inter` body/UI, `JetBrains Mono` for certificate/SKU/order codes. Locked type scale table with steps `xs 12 → sm 14 → base 16 → md 18 → lg 24 → xl 32 → 2xl 48 → 3xl 64 → 4xl 88` (rem values, usage column) — forbid sizes off-list.
+  Rule lines: gold NEVER as normal-size text, on canvas (use `--ql-gold-deep`) or on ink (use white); no pure black `#000`; no gradients as decoration.
+- **§3 Typography:** `Cormorant Garamond` display (weights 400/500), `Inter` body/UI, certificate/SKU/order codes use `Inter` with `tabular-nums slashed-zero` (no third font). Locked type scale table with steps `xs 12 → sm 14 → base 16 → md 18 → lg 24 → xl 32 → 2xl 48 → 3xl 64 → 4xl 88` (rem values, usage column) — forbid sizes off-list.
 - **§4 Spacing & layout:** container max-width 1280px, side padding 20px mobile / 48px desktop; 12-col desktop grid; section rhythm `py-24 lg:py-32`; radius: cards 2px (near-square, editorial), buttons pill; hairline borders only, no heavy shadows.
 - **§5 Components table** (Component | Variants): Button (`primary`, `outline`, `quiet`), Input, Select, QuantityStepper, ProductCard, CollectionCard, FilterPanel, Gallery/Lightbox, SizeGuide, Badge (`origin`, `availability`, `certification`), Modal, Toast, Accordion (FAQ), Navbar (`transparent-over-hero`, `solid`), Footer, AppointmentPicker, Tabs.
 - **§6 Motion:** fade/opacity + slight translate, 300–500ms, ease `cubic-bezier(0.22,1,0.36,1)`; Lenis smooth scroll; honour `prefers-reduced-motion`; forbidden: parallax, scroll-hijack, marquee, auto-rotating carousels that steal focus.
@@ -219,19 +226,28 @@ Adapt master `DATABASE.md` skeleton. Fill:
 
 - Info: Engine `PostgreSQL 16`, Charset `UTF8`, ORM `Prisma`, migrations `prisma migrate`.
 - Naming table (same as master: snake_case plural tables, `{singular}_id` FKs, `is_`/`has_` booleans, `*_at` timestamps).
-- ERD mermaid `erDiagram` covering: `users`, `addresses`, `categories`, `collections`, `pieces`, `piece_images`, `piece_variants`, `diamonds`, `carts`, `cart_lines`, `orders`, `order_lines`, `payments`, `appointments`, `boutiques`, `inquiries`, `testimonials`, `faqs`, `wishlist_items`.
+- ERD mermaid `erDiagram` covering: `users`, `addresses`, `categories`, `collections`, `pieces`, `piece_images`, `piece_variants`, `diamonds`, `carts`, `cart_lines`, `orders`, `order_lines`, `payments`, `appointments`, `boutiques`, `inquiries`, `testimonials`, `faqs`, `wishlist_items`, `pages`, `articles`.
 - §4 Table Schemas — one subsection per table with a Column/Type/Constraints/Description table. Minimum required columns to pin (implementer adds obvious timestamps `created_at`/`updated_at`):
   - `users`: `id` uuid PK, `email` citext unique, `password_hash` nullable (invited admins), `full_name`, `phone` nullable, `role` enum(`super_admin`,`admin`,`customer`) default `customer`, `is_active` bool, `email_verified_at` nullable.
-  - `pieces`: `id` uuid, `slug` unique, `sku` unique, `name`, `description`, `category_id` FK, `collection_id` FK nullable, `metal` enum(`gold_18k`,`gold_14k`,`platinum`,`rose_gold_18k`), `setting_type` text, `price_idr_minor` int, `price_usd_minor` int, `availability` enum(`in_stock`,`made_to_order`,`reserved`,`sold_out`), `is_published` bool, `is_featured` bool.
+  - `pieces`: `id` uuid, `slug` unique, `sku` unique, `name`, `description`, `category_id` FK, `collection_id` FK nullable, `metal` enum(`gold_18k`,`gold_14k`,`platinum`,`rose_gold_18k`), `setting_type` text, `price_idr_minor` bigint, `price_usd_minor` bigint, `availability` enum(`in_stock`,`made_to_order`,`reserved`,`sold_out`), `is_published` bool, `is_featured` bool.
   - `diamonds`: `id` uuid, `piece_id` FK, `origin` enum(`natural`,`lab_grown`), `carat` numeric(5,2), `cut` enum(`excellent`,`very_good`,`good`,`fair`), `color_grade` text, `clarity_grade` text, `shape` enum(`round`,`oval`,`emerald`,`pear`,`princess`,`marquise`,`cushion`), `grading_lab` enum(`GIA`,`IGI`), `certificate_number` text, `certificate_url` text nullable.
   - `piece_variants`: `id` uuid, `piece_id` FK, `ring_size` text nullable, `stock` int, `sku_suffix` text.
-  - `cart_lines` / `order_lines`: `id`, `piece_id` FK, `variant_id` FK nullable, `quantity` int, `unit_price_minor_idr` int, `unit_price_minor_usd` int (order lines snapshot price; cart lines reference current).
-  - `orders`: `id` uuid, `order_number` text unique, `user_id` FK nullable (**guest allowed**), `guest_email` nullable, `status` enum (Glossary values), `currency` enum(`IDR`,`USD`), `subtotal_minor` int, `shipping_minor` int, `total_minor` int, `shipping_address_id` FK nullable, `notes` nullable.
-  - `payments`: `id` uuid, `order_id` FK, `method` enum(`midtrans_snap`,`manual_transfer`), `status` enum(`pending`,`awaiting_verification`,`paid`,`failed`,`expired`), `provider_ref` text nullable (Midtrans transaction id), `amount_minor` int, `verified_by` FK users nullable, `verified_at` nullable.
+  - `cart_lines` / `order_lines`: `id`, `piece_id` FK, `variant_id` FK nullable, `quantity` int, `unit_price_minor_idr` bigint, `unit_price_minor_usd` bigint (order lines snapshot price; cart lines reference current).
+  - `orders`: `id` uuid, `order_number` text unique, `user_id` FK nullable (**guest allowed**), `guest_email` nullable, `status` enum (Glossary values), `display_currency` enum(`IDR`,`USD`) (what the shopper saw; all amounts below are IDR), `subtotal_minor` bigint, `shipping_minor` bigint, `total_minor` bigint, `reserved_until` timestamptz nullable, `shipping_address_id` FK nullable, `notes` nullable.
+  - `payments`: `id` uuid, `order_id` FK, `method` enum(`midtrans_snap`,`manual_transfer`), `status` enum(`pending`,`awaiting_verification`,`paid`,`failed`,`expired`), `provider_ref` text nullable (Midtrans transaction id), `amount_minor` bigint (IDR), `verified_by` FK users nullable, `verified_at` nullable.
   - `appointments`: `id` uuid, `user_id` nullable, `guest_name`, `guest_email`, `guest_phone`, `boutique_id` FK, `scheduled_at` timestamptz, `status` enum, `piece_id` FK nullable (what they want to see), `notes`.
   - `boutiques`: `id`, `name`, `address_line`, `city`, `map_url`, `phone`, `opening_hours`, `is_active`.
   - `inquiries`: `id`, `user_id` nullable, `name`, `email`, `phone`, `piece_id` nullable, `message`, `status` enum(`new`,`contacted`,`closed`).
-- §5 Indexes table (e.g. `pieces.slug` unique, `pieces.category_id`, `diamonds.certificate_number` unique, `orders.order_number` unique, `appointments.scheduled_at`).
+  - `pages` (about, size and care guides, legal): `id`, `slug` unique, `title`, `body` markdown, `is_published`.
+  - `articles` (journal): `id`, `slug` unique, `title`, `excerpt`, `body` markdown, `cover_image_url`, `is_published`, `published_at` nullable.
+- **Stock reservation** (one-of-a-kind pieces must never sell twice):
+  - Checkout runs one transaction: conditional update `stock = stock - qty WHERE stock >= qty` on `piece_variants`; zero rows updated → `409`. Every piece has at least one variant (rings per size, others one default). `made_to_order` skips this.
+  - Set `orders.reserved_until`: Snap 60 minutes (send the same value as Snap `expiry`, with `start_time`); manual transfer 24 hours.
+  - When stock reaches 0, set the piece `reserved`; on payment set `sold_out`.
+  - Release (restore stock, cancel order, mark payment `expired`) on Midtrans `expire`/`cancel`/`deny` webhook, and by a sweep of expired orders that runs at the start of each checkout and on a scheduled job. Release at most once per order. A manual transfer already `awaiting_verification` is not auto-released.
+  - A payment arriving after release is flagged for admin refund or re-allocation, never silently marked `paid`.
+  - Cover with a test: two simultaneous checkouts for the last unit, exactly one succeeds.
+- §5 Indexes table (e.g. `pieces.slug` unique, `pieces.category_id`, unique on `diamonds (grading_lab, certificate_number)`, `orders.order_number` unique, `appointments.scheduled_at`).
 - §6 Migration rules (Prisma migrations only; no manual DDL; descriptive names).
 - §7 Seeder strategy: `prisma/seed.ts` seeds `boutiques`, `categories`, `faqs` (real content once supplied, else `<TBD>` markers, **never invented product rows**); admin account seeded from env `SEED_ADMIN_EMAIL` in dev only.
 
@@ -242,9 +258,9 @@ Adapt master skeleton. Fill:
 - Config: Base URL dev `http://localhost:3000`, prod `<TBD: domain>`; no version prefix; Content-Type `application/json`; auth `Auth.js session cookie` (admin) / none (public GET).
 - Standard response format blocks (success / error) copied from master.
 - Endpoints — enumerate exactly these:
-  - `GET /api/pieces` — list + filter query (`origin`, `shape`, `carat_min`, `carat_max`, `price_max`, `category`, `collection`, `availability`, `sort`, `page`); public; `200`/`400`.
+  - `GET /api/pieces` — list + filter query (`origin`, `shape`, `carat_min`, `carat_max`, `color` (multi), `clarity` (multi), `cut` (multi), `price_min`, `price_max` (IDR whole rupiah), `category`, `collection`, `availability`, `sort`, `page`); public; `200`/`400`.
   - `GET /api/pieces/[slug]` — single piece w/ diamonds, images, variants; public; `200`/`404`.
-  - `POST /api/checkout` — body `{ cartLines[], currency, guestEmail?, shippingAddress }` → server recomputes prices, creates order, returns `{ orderNumber, snapToken }`; public; `201`/`400`/`409`.
+  - `POST /api/checkout` — body `{ cartLines[], displayCurrency, guestEmail?, shippingAddress }` → server recomputes IDR prices, reserves stock, creates order, returns `{ orderNumber, snapToken }`; public; `201`/`400`/`409`.
   - `POST /api/payments/midtrans/webhook` — Midtrans notification; verifies signature; idempotent; `200`/`401`/`409`.
   - `POST /api/payments/manual-transfer` — submits transfer proof reference → sets `awaiting_verification`; `201`/`400`.
   - `POST /api/appointments` — `{ boutiqueId, scheduledAt, guest*, pieceId? }` → `201`/`400`/`409` (slot taken).
@@ -263,7 +279,7 @@ Adapt the PT Swastika `CURRENT_STATE.md` structure (Rules for AI → Snapshot �
 
 Adapt the master `AGENTS.md` + PT Swastika variant. Fill:
 
-- Global Constraints: reuse the master's 10, plus: (11) admin mutations are Server Actions re-validated with Zod; (12) never trust client-submitted prices — recompute server-side; (13) language of docs and copy is English (ADR-008).
+- Global Constraints: reuse the master's 10, plus: (11) admin mutations are Server Actions re-validated with Zod; (12) never trust client-submitted prices — recompute server-side; (13) language of docs and copy is English (ADR-008); (14) read the `ui-ux-pro-max` skill before any design or UI work; (15) no JetBrains Mono or other monospace display font.
 - Tier 0 table: `CURRENT_STATE.md` (always first read, last updated).
 - Tier 1: `AGENTS.md`, `PROJECT_CONTEXT.md`, `CODING_RULES.md`, `GLOSSARY.md`.
 - Tier 2: `ARCHITECTURE.md`, `STACK.md`, `DATABASE.md`, `API_CONTRACT.md`, `UI_UX.md`.
@@ -282,7 +298,7 @@ Copy the master `MANUAL.md`, then adjust: rename `.AI/` references to `.AGENTS/`
 - `_TEMPLATE.md`: copy verbatim from `Projects/.agents/DECISIONS/_TEMPLATE.md`.
 - `README.md`: index table (Status | Date) listing all 8 with status `Accepted`, date `2026-10-11`.
 - Each ADR: use the template's sections (Status/Date/Deciders/Related ADR → Context → Decision → Alternatives Considered → Consequences → References). One ADR per locked decision:
-  - `001-nextjs15-app-router-postgres.md` (alternatives: Laravel monolith, decoupled Next+Laravel, Astro+headless).
+  - `001-nextjs16-app-router-postgres.md` (alternatives: Laravel monolith, decoupled Next+Laravel, Astro+headless).
   - `002-quiet-luxury-design-direction.md` (alternatives: bold retail e-commerce, dark glamour, minimalist-SaaS).
   - `003-hybrid-commerce-model.md` (alternatives: inquiry-only, full self-serve checkout).
   - `004-guest-checkout-optional-account.md` (alternatives: mandatory account, guest-only).
@@ -291,12 +307,12 @@ Copy the master `MANUAL.md`, then adjust: rename `.AI/` references to `.AGENTS/`
   - `007-in-app-admin-panel.md` (alternatives: headless CMS, no admin).
   - `008-english-only-content.md` (alternatives: bilingual ID+EN, Indonesian-only).
 
-### Step 13 — `FEATURES/` (README + 15 specs)
+### Step 13 — `FEATURES/` (README + 14 specs)
 
 - `README.md`: feature-map table (`Feature | File | Scope | FR | Status` = `Planned`) copied in shape from PT Swastika's `FEATURES/README.md`, plus an Out-of-Scope list matching `PROJECT_CONTEXT` §Scope.
 - Each spec file: copy PT Swastika's per-feature section shape (Status / Scope / Primary Goal → Overview → User Stories → Business Rules → Data (`DATABASE.md` tables) → Endpoints (`API_CONTRACT.md`) → UI (`UI_UX.md` components) → Acceptance Criteria → Related Documents). Every acceptance criterion must be observable. Key specifics to pin:
   - `CATALOG.md`: collections grid, filtering entry, SSR/ISR caching.
-  - `DIAMOND_SEARCH.md`: filter fields = origin, shape, carat range, colour, clarity, price range, availability; sorting; empty-result state.
+  - `DIAMOND_SEARCH.md`: filter fields = origin, shape, carat range, cut, colour, clarity, price range, availability; sorting; empty-result state.
   - `PRODUCT_DETAIL.md`: certificate block (lab + number + link), 4Cs table, size guide, add-to-cart, "Request a consultation" secondary CTA (hybrid path).
   - `CART_CHECKOUT.md`: guest + account, server-side reprice, IDR/USD display, shipping, order creation, Snap token issuance.
   - `PAYMENT.md`: Midtrans Snap flow + manual bank-transfer flow (`awaiting_verification` → admin `verified_by`); webhook signature & idempotency.
@@ -346,7 +362,7 @@ Docs-only deliverable — proof is structural + link integrity (no runtime to ex
 5. **Index ⇄ filesystem match** — every `*.md` named in `AGENTS.md` tables exists on disk, and every `.md` on disk is referenced by `AGENTS.md` (allowing `_TEMPLATE.md` and directory `README.md`).
 6. **Mermaid sanity** — every ```` ```mermaid ```` fence has a matching closing fence and a non-empty first line (`graph|erDiagram|sequenceDiagram|flowchart`); count blocks per file with `grep -rc '```mermaid' .AGENTS`.
 7. **Token consistency** — the color/typography tokens in `UI_UX.md §2–3` appear identically in `CODING_RULES.md`; `grep -n "ql-" .AGENTS/UI_UX.md .AGENTS/CODING_RULES.md` shows the same set.
-8. **Palette contrast already verified** (this session, via the contrast tool): ink/canvas 16.42, muted/canvas 5.63, gold-deep/canvas 5.42, white/ink 16.42 (all AA); gold/canvas 3.69 → recorded as large-text-only rule. Re-check only if values change.
+8. **Palette contrast already verified** (this session, via the contrast tool): ink/canvas 16.42, muted/canvas 5.63, gold-deep/canvas 5.42, white/ink 17.40 (all AA); gold/canvas 3.69 and gold/ink 4.45 → large-text-only rule. Re-check only if values change.
 
 ## Assumptions & contingencies
 
