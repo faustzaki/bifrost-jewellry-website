@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StarRule } from "@/components/ornament";
 import { PageShell } from "@/components/page-shell";
 import { PieceFigure } from "@/components/piece-figure";
 import { PieceView } from "@/components/piece-view";
@@ -26,17 +27,14 @@ export default async function PiecePage({ params }: PageProps<"/pieces/[slug]">)
         <nav aria-label="Breadcrumb" className="py-3 text-sm text-ink-muted lg:py-5">
           <ol className="flex items-center gap-2">
             <li>
-              <Link href="/pieces" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-                Pieces
+              <Link href="/pieces" className="inline-flex min-h-11 items-center ">
+                <span className="link">Jewellery</span>
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link
-                href={`/pieces#${piece.category}`}
-                className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
-              >
-                {categories[piece.category]}
+              <Link href={`/pieces#${piece.category}`} className="inline-flex min-h-11 items-center ">
+                <span className="link">{categories[piece.category]}</span>
               </Link>
             </li>
             <li aria-hidden="true">/</li>
@@ -46,7 +44,8 @@ export default async function PiecePage({ params }: PageProps<"/pieces/[slug]">)
           </ol>
         </nav>
         <PieceView piece={piece} />
-        <section aria-labelledby="more" className="border-t border-line py-20 lg:py-28">
+        <StarRule />
+        <section aria-labelledby="more" className="py-20 lg:py-28">
           <h2 id="more" className="font-display text-5xl leading-none">
             More pieces
           </h2>

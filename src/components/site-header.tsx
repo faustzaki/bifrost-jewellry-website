@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { nav } from "@/lib/nav";
+import { BagLink } from "./bag-link";
+import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 
 export function SiteHeader({ overlay }: { overlay: boolean }) {
@@ -15,23 +17,23 @@ export function SiteHeader({ overlay }: { overlay: boolean }) {
           aria-label="Bifrost Jewellery, home"
           className={`inline-flex min-h-11 items-center ${overlay ? "" : "text-accent"}`}
         >
-          <span className="wordmark w-36 lg:w-48" />
+          <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex gap-10 text-sm">
-            {nav.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="inline-flex min-h-11 items-center whitespace-nowrap underline decoration-transparent decoration-1 underline-offset-8 transition-colors duration-300 hover:decoration-current"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <MobileMenu />
+        <div className="flex items-center gap-1 lg:gap-8">
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex gap-9 text-sm">
+              {nav.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="inline-flex min-h-11 items-center whitespace-nowrap">
+                    <span className="link">{link.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <BagLink />
+          <MobileMenu />
+        </div>
       </div>
     </header>
   );

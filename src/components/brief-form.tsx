@@ -87,7 +87,7 @@ export function BriefForm() {
                     onChange={() => setStones((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}
                     className="peer sr-only"
                   />
-                  <span className="inline-flex min-h-11 items-center rounded-full border border-ink-muted/50 px-5 text-sm transition-colors duration-300 hover:border-ink peer-checked:border-accent peer-checked:bg-accent peer-checked:text-canvas peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent">
+                  <span className="inline-flex min-h-11 items-center rounded-full border border-ink-muted/50 px-5 text-sm transition-colors duration-300 hover:border-accent hover:text-accent peer-checked:border-accent peer-checked:bg-accent peer-checked:text-canvas peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent">
                     {gems[id].label}
                   </span>
                 </label>

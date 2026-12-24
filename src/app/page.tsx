@@ -4,7 +4,9 @@ import hero from "@/assets/hero.jpg";
 import stones from "@/assets/stones.jpg";
 import Link from "next/link";
 import { FromPrice } from "@/components/from-price";
+import { ButtonLink } from "@/components/button";
 import { HeroVideo } from "@/components/hero-video";
+import { Bridge, StarRule } from "@/components/ornament";
 import { PageShell } from "@/components/page-shell";
 import { PieceFigure } from "@/components/piece-figure";
 import { RingStage } from "@/components/ring-stage";
@@ -126,9 +128,10 @@ export default function Home() {
               <li key={id} className="border-b border-line md:border-t md:border-b-0">
                 <Link
                   href={`/pieces#${id}`}
-                  className="flex min-h-16 items-center font-display text-3xl leading-tight transition-colors duration-300 hover:text-accent lg:min-h-24"
+                  className="row-link min-h-16 font-display text-3xl leading-tight transition-colors duration-300 hover:text-accent lg:min-h-24"
                 >
-                  {categories[id]}
+                  <span className="star" />
+                  <span>{categories[id]}</span>
                 </Link>
               </li>
             ))}
@@ -145,12 +148,9 @@ export default function Home() {
             <p className="mt-6 max-w-sm text-lg text-canvas/80">
               Chains with your name, grills, glasses, a belt buckle, the back of your phone. Made once, for you.
             </p>
-            <Link
-              href="/custom/brief"
-              className="mt-9 inline-flex min-h-12 items-center rounded-full bg-canvas px-8 text-accent transition-opacity duration-300 hover:opacity-85"
-            >
+            <ButtonLink href="/custom/brief" light className="mt-9">
               Start a custom piece
-            </Link>
+            </ButtonLink>
           </div>
           {[
             { slug: "diamond-grills", span: "lg:col-span-4", drift: 5 },
@@ -200,7 +200,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="stones-title" className={`${container} py-24 lg:py-40`}>
+      <section aria-labelledby="stones-title" className={`${container} pb-24 pt-20 lg:pb-40 lg:pt-32`}>
+        <StarRule className="mb-16 lg:mb-24" />
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <h2 id="stones-title" className={h2}>
             Ruby, emerald, sapphire
@@ -234,6 +235,7 @@ export default function Home() {
         </div>
         <div className={`${container} relative flex h-full items-center py-16 lg:justify-end lg:py-0`}>
           <div className="max-w-md lg:w-[34vw]">
+            <Bridge className="mb-8 w-28 text-accent lg:w-36" />
             <h2 id="boutique-title" className={h2}>
               Visit the boutique
             </h2>

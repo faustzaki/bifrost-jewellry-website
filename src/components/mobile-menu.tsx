@@ -3,8 +3,16 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { nav } from "@/lib/nav";
+import { Logo } from "./logo";
+import { StarRule } from "./ornament";
 
-/** Full-screen menu for phones. A native dialog keeps focus inside, closes on Escape and returns focus. */
+const small = [
+  { href: "/guides#size", label: "Ring sizes" },
+  { href: "/guides#care", label: "Jewellery care" },
+];
+const delay = (i: number) => ({ "--i": i }) as React.CSSProperties;
+
+/** Full-screen menu that comes down like a curtain. A native dialog keeps focus inside, closes on Escape and returns focus. */
 export function MobileMenu() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -13,7 +21,7 @@ export function MobileMenu() {
     if (!open) return;
     document.documentElement.style.overflow = "hidden";
     // Turning the phone or widening the window past the breakpoint must not leave it open.
-    const wide = matchMedia("(min-width: 48rem)");
+    const wide = matchMedia("(min-width: 64rem)");
     const close = () => wide.matches && dialog.current?.close();
     wide.addEventListener("change", close);
     return () => {
@@ -29,7 +37,7 @@ export function MobileMenu() {
   const close = () => dialog.current?.close();
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         aria-label="Open menu"
@@ -63,7 +71,7 @@ export function MobileMenu() {
               className="inline-flex min-h-11 items-center"
               aria-label="Bifrost Jewellery, home"
             >
-              <span className="wordmark w-36" />
+              <Logo still />
             </Link>
             <button
               type="button"
@@ -83,33 +91,37 @@ export function MobileMenu() {
               </svg>
             </button>
           </div>
-          <nav aria-label="Menu" className="my-auto py-10">
+          <nav aria-label="Menu" className="my-auto py-8">
             <ul>
-              {nav.map((link) => (
-                <li key={link.href}>
+              {nav.map((link, i) => (
+                <li key={link.href} className="menu-line" style={delay(i)}>
                   <Link
                     href={link.href}
                     onClick={close}
-                    className="block py-2.5 font-display text-[2.75rem] leading-none"
+                    className="row-link py-2.5 font-display text-[2.75rem] leading-none"
                   >
-                    {link.label}
+                    <span className="star" />
+                    <span>{link.label}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <ul className="flex gap-8 text-sm">
-            <li>
-              <Link href="/guides#size" onClick={close} className="inline-flex min-h-11 items-center">
-                Ring sizes
-              </Link>
-            </li>
-            <li>
-              <Link href="/guides#care" onClick={close} className="inline-flex min-h-11 items-center">
-                Jewellery care
-              </Link>
-            </li>
-          </ul>
+          <div className="menu-line" style={delay(nav.length)}>
+            <StarRule />
+            <div className="mt-6 flex items-end justify-between">
+              <ul className="text-sm">
+                {small.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} onClick={close} className="inline-flex min-h-11 items-center">
+                      <span className="link">{link.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <span className="emblem emblem-large h-28" />
+            </div>
+          </div>
         </div>
       </dialog>
     </div>

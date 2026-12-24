@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Button } from "./button";
+import { Dropdown } from "./dropdown";
 
 /** One choice from a short list, as a row of outlined options. */
 export function Choices<T extends string>({
@@ -30,7 +32,7 @@ export function Choices<T extends string>({
               onChange={() => onChange(id)}
               className="peer sr-only"
             />
-            <span className="inline-flex min-h-11 items-center rounded-full border border-ink-muted/50 px-5 text-sm transition-colors duration-300 hover:border-ink peer-checked:border-accent peer-checked:bg-accent peer-checked:text-canvas peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent">
+            <span className="inline-flex min-h-11 items-center rounded-full border border-ink-muted/50 px-5 text-sm transition-colors duration-300 hover:border-accent hover:text-accent peer-checked:border-accent peer-checked:bg-accent peer-checked:text-canvas peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent">
               {label}
             </span>
           </label>
@@ -54,39 +56,26 @@ export function SizeSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-4">
-        <label htmlFor="size" className="text-sm font-medium">
-          {label}
-        </label>
-        {guide && (
-          <a
-            href="/guides#size"
-            target="_blank"
-            className="text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
-          >
+    <Dropdown
+      label={label}
+      options={options}
+      value={value}
+      onChange={onChange}
+      placeholder="Not sure yet"
+      optional
+      aside={
+        guide && (
+          <a href="/guides#size" target="_blank" className="link-on text-sm text-ink-muted hover:text-accent">
             Size guide<span className="sr-only"> (opens in a new tab)</span>
           </a>
-        )}
-      </div>
-      <select
-        id="size"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`${control} cursor-pointer`}
-      >
-        <option value="">Not sure yet</option>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-    </div>
+        )
+      }
+    />
   );
 }
 
-const control = "mt-3 h-12 w-full rounded-sm border border-ink-muted/50 bg-surface px-4 text-base";
+const control =
+  "mt-3 h-12 w-full rounded-sm border bg-surface px-4 text-base transition-colors duration-300 hover:border-accent focus:border-accent";
 
 export function TextField({
   id,
@@ -96,6 +85,10 @@ export function TextField({
   onChange,
   max,
   long,
+  error,
+  type,
+  autoComplete = "off",
+  inputMode,
 }: {
   id: string;
   label: string;
@@ -104,24 +97,37 @@ export function TextField({
   onChange: (value: string) => void;
   max: number;
   long?: boolean;
+  error?: string;
+  type?: string;
+  autoComplete?: string;
+  inputMode?: "numeric" | "tel" | "email";
 }) {
   const props = {
     id,
+    "data-field": id,
     value,
     maxLength: max,
-    autoComplete: "off",
-    "aria-describedby": help ? `${id}-help` : undefined,
+    autoComplete,
+    inputMode,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(" ") || undefined,
     onChange: (e: { target: { value: string } }) => onChange(e.target.value),
   };
+  const edge = error ? "border-error" : "border-ink-muted/50";
   return (
     <div>
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       {long ? (
-        <textarea {...props} rows={5} className={`${control} h-auto py-3`} />
+        <textarea {...props} rows={5} className={`${control} h-auto py-3 ${edge}`} />
       ) : (
-        <input {...props} className={control} />
+        <input {...props} type={type} className={`${control} ${edge}`} />
+      )}
+      {error && (
+        <p id={`${id}-error`} className="mt-2 text-sm text-error">
+          {error}
+        </p>
       )}
       {help && (
         <p id={`${id}-help`} className="mt-2 text-sm text-ink-muted">
@@ -147,6 +153,7 @@ export function CopySummary({
   text: () => string;
 }) {
   const [state, setState] = useState<{ for: string; ok: boolean }>();
+  const heading = useId();
   const key = JSON.stringify(rows);
   const current = state?.for === key ? state : undefined;
 
@@ -160,8 +167,12 @@ export function CopySummary({
   }
 
   return (
-    <section aria-labelledby="summary" className="mt-12 border-t border-ink pt-8">
-      <h2 id="summary" className="font-display text-3xl">
+    <section aria-labelledby={heading} className="mount mt-14 px-6 pb-6 pt-8 sm:px-8">
+      <span
+        aria-hidden="true"
+        className="star absolute left-1/2 top-0 size-7 -translate-1/2 bg-accent outline-8 outline-canvas"
+      />
+      <h2 id={heading} className="font-display text-3xl">
         {title}
       </h2>
       <dl className="mt-4 text-sm">
@@ -172,13 +183,9 @@ export function CopySummary({
           </div>
         ))}
       </dl>
-      <button
-        type="button"
-        onClick={copy}
-        className="mt-6 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full bg-accent px-8 text-canvas transition-opacity duration-300 hover:opacity-85"
-      >
+      <Button wide onClick={copy} className="mt-6">
         {copyLabel}
-      </button>
+      </Button>
       <p role="status" className="mt-4 min-h-10 text-sm text-ink-muted">
         {current
           ? current.ok

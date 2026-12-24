@@ -108,7 +108,7 @@ export function RingDesigner() {
                   onChange={() => setView(id)}
                   className="peer sr-only"
                 />
-                <span className="inline-flex min-h-11 items-center text-sm text-ink-muted underline decoration-transparent underline-offset-8 transition-colors duration-300 hover:text-ink peer-checked:text-ink peer-checked:decoration-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+                <span className="inline-flex min-h-11 items-center text-sm text-ink-muted underline decoration-transparent underline-offset-8 transition-colors duration-300 hover:text-accent peer-checked:text-ink peer-checked:decoration-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
                   {label}
                 </span>
               </label>

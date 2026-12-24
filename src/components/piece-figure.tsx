@@ -41,8 +41,8 @@ export function PieceFigure({
         </div>
       </div>
       <div className="mt-5">
-        <Heading className="font-display text-3xl underline decoration-transparent decoration-1 underline-offset-8 transition-colors duration-300 group-hover:decoration-current">
-          {name}
+        <Heading className="font-display text-3xl">
+          <span className="link">{name}</span>
         </Heading>
         <div className={`mt-1.5 text-sm ${dark ? "text-canvas/75" : "text-ink-muted"}`}>{note}</div>
       </div>

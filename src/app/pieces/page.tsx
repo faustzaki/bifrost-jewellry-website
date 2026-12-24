@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ButtonLink } from "@/components/button";
 import { FromPrice } from "@/components/from-price";
 import { PageShell } from "@/components/page-shell";
 import { PieceFigure } from "@/components/piece-figure";
@@ -30,7 +30,7 @@ export default function PiecesPage() {
                 href={`#${id}`}
                 className="inline-flex min-h-12 items-center whitespace-nowrap text-ink-muted transition-colors duration-300 hover:text-accent"
               >
-                {label}
+                <span className="link">{label}</span>
               </a>
             </li>
           ))}
@@ -75,12 +75,9 @@ export default function PiecesPage() {
           <p className="mt-8 max-w-xs text-ink-muted lg:mt-10">
             Anything that can hold a stone can be made to order, in diamond, ruby, emerald or sapphire.
           </p>
-          <Link
-            href="/custom/brief"
-            className="mt-8 inline-flex min-h-12 items-center rounded-full bg-accent px-8 text-canvas transition-opacity duration-300 hover:opacity-85"
-          >
+          <ButtonLink href="/custom/brief" className="mt-8">
             Start a custom piece
-          </Link>
+          </ButtonLink>
         </section>
       </div>
     </PageShell>

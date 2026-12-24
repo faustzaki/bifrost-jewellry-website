@@ -4,9 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { type Origin, type Piece, origins } from "@/lib/catalog";
+import { bag } from "@/lib/bag";
 import { add, formatIDR, formatUSD } from "@/lib/money";
 import { defaultRing, metals, type Metal } from "@/lib/ring/config";
 import type { Pose } from "@/lib/ring/scene";
+import { Button } from "./button";
 import { Choices, SizeSelect } from "./fields";
 import { RingCanvas, type RingHandle } from "./ring-canvas";
 import { MetalPicker, TurnButton } from "./ring-controls";
@@ -19,6 +21,17 @@ export function PieceView({ piece }: { piece: Piece }) {
   const [metal, setMetal] = useState<Metal>(piece.metals[0] ?? "yellow");
   const [origin, setOrigin] = useState<Origin>("natural");
   const [size, setSize] = useState("");
+  const [added, setAdded] = useState<"" | "yes" | "full">("");
+
+  function addToBag() {
+    const ok = bag.add({
+      slug: piece.slug,
+      metal: piece.metals.length ? metal : undefined,
+      origin: piece.prices.length > 1 ? origin : undefined,
+      size: size || undefined,
+    });
+    setAdded(ok ? "yes" : "full");
+  }
 
   const base = (piece.prices.find((p) => p.origin === origin) ?? piece.prices[0]).price;
   const price = metal === "platinum" && piece.platinumExtra ? add(base, piece.platinumExtra) : base;
@@ -73,13 +86,26 @@ export function PieceView({ piece }: { piece: Piece }) {
             {piece.size && <SizeSelect {...piece.size} value={size} onChange={setSize} />}
           </div>
 
-          <Link
-            href={custom}
-            className="mt-8 flex min-h-12 items-center justify-center rounded-full bg-accent px-8 text-canvas transition-opacity duration-300 hover:opacity-85"
-          >
-            {cta}
-          </Link>
-          <p className="mt-4 text-sm text-ink-muted">Made to order. Online ordering is not open yet.</p>
+          <div className="mt-9 grid gap-3">
+            <Button wide onClick={addToBag}>
+              {added ? "Add another" : "Add to bag"}
+            </Button>
+            <Link href={custom} className="inline-flex min-h-11 items-center justify-self-center text-accent">
+              <span className="link">{cta}</span>
+            </Link>
+          </div>
+          <p role="status" className="text-sm">
+            {added === "yes" && (
+              <>
+                Added to your bag.{" "}
+                <Link href="/checkout" className="link-on text-accent">
+                  Go to checkout
+                </Link>
+              </>
+            )}
+            {added === "full" && "Your bag is full. Check out first, or remove a piece."}
+          </p>
+          <p className="mt-4 text-sm text-ink-muted">Made to order for you.</p>
 
           <h2 className="mt-10 font-display text-2xl">Details</h2>
           <dl className="mt-3 text-sm">
@@ -92,7 +118,7 @@ export function PieceView({ piece }: { piece: Piece }) {
             <div className="grid grid-cols-[7rem_1fr] gap-4 border-y border-line py-3">
               <dt className="text-ink-muted">Care</dt>
               <dd>
-                <Link href="/guides#care" className="underline underline-offset-4">
+                <Link href="/guides#care" className="link-on">
                   How to clean and store it
                 </Link>
               </dd>

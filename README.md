@@ -7,7 +7,7 @@ npm install
 npm run dev    # http://localhost:3000
 ```
 
-Current state: homepage, 22 pieces in 9 categories, custom ring designer, custom brief and guides. No database, checkout or booking yet.
+Current state: homepage, 22 pieces in 9 categories, custom ring designer, custom brief and guides. Bag and checkout work in test mode. No database or booking yet.
 
 **Sample data:** prices and specifications in `src/lib/catalog.ts` are placeholders. Replace them, then set `SAMPLE_DATA` to `false` to remove the notice.
 
@@ -21,3 +21,7 @@ python tools/render/catalogue.py grills out.png 1000 1250 48          # every ot
 python tools/render/hero.py out.png 1920 1080 160              # hero still
 python tools/render/hero.py frames/ 1280 720 44 0 60 120       # first half of the loop; play it back in reverse for the rest
 ```
+
+## Payments
+
+Copy `.env.example` to `.env.local` and set a Midtrans **sandbox** server key to try the real payment page. On Vercel, add the same variable under Settings, Environment Variables, then redeploy. Do not take live payments before orders are stored in a database.

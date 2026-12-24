@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import { CheckoutForm } from "@/components/checkout-form";
+import { PageShell } from "@/components/page-shell";
+import { paymentMode } from "@/lib/payments/midtrans";
+
+export const metadata: Metadata = { title: "Checkout", description: "Review your bag, choose delivery and pay." };
+
+export default function CheckoutPage() {
+  return (
+    <PageShell>
+      <CheckoutForm mode={paymentMode()} />
+    </PageShell>
+  );
+}
