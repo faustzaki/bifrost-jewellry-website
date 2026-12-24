@@ -2,6 +2,15 @@
 from jewels import *
 import jewels
 
+rng = np.random.default_rng(7)
+
+
+def wobble(deg=9):
+    """Hand-set stones never sit perfectly level; the small tilts are what makes pave glitter."""
+    a, b, c = rng.normal(0, deg * 1.5, 2).tolist() + [rng.uniform(0, 360)]
+    return Matrix.Rotation(math.radians(a), 4, "X") @ Matrix.Rotation(math.radians(b), 4, "Y") @ Matrix.Rotation(math.radians(c), 4, "Z")
+
+
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
 
@@ -101,7 +110,7 @@ def pave_plate(cu, depth, r, metal, gem, bevel=0.03, name="plate"):
     body.location.z = -depth / 2
     cu.materials.append(metal)
     obs = [body]
-    obs += spread([diamond("p", r, gem)], [Matrix.Translation((x, y, r * 0.10)) for x, y in keep])
+    obs += spread([diamond("p", r, gem)], [Matrix.Translation((x, y, r * 0.10)) @ wobble() for x, y in keep])
     beads = np.concatenate([keep + np.array([s / 2, s * 0.289]), keep + np.array([0, s * 0.577])]) if len(keep) else keep
     ok = clearance(beads, tri, border) > r * 0.4 if len(beads) else []
     obs += spread([sphere("bead", r * 0.26, metal)], [Matrix.Translation((x, y, r * 0.12)) for x, y in beads[ok]])
@@ -121,7 +130,7 @@ def pave_rim(outer, inner, depth, r, metal, gem, bevel=0.03, name="rim"):
     total = sum((Vector(b) - Vector(a)).length for a, b in zip(mid, mid[1:]))
     n = int(total / (r * 2.12))
     places = along(mid, total / n)[:n]
-    obs = [body] + spread([diamond("p", r, gem)], [Matrix.Translation(p + Z * r * 0.1) for p, _, _ in places])
+    obs = [body] + spread([diamond("p", r, gem)], [Matrix.Translation(p + Z * r * 0.1) @ wobble() for p, _, _ in places])
     return parent(name + "_e", obs)
 
 
@@ -244,12 +253,12 @@ def cuban(path, normal, metal, gem, L=0.62, r=0.062):
         while want < run + l and len(ms) < n:
             p, t = pts[i] + d * ((want - run) / l), d.normalized()
             up = (Z - t * t.z).normalized()
-            ms.append(frame(p + up * tr * 1.0, up, t)); want += total / n
+            ms.append(frame(p + up * tr * 1.0, up, t) @ wobble(11)); want += total / n
         run += l
     stones = spread([src], ms)
     for s_ in stones:
         s_.matrix_basis = s_.matrix_world
-    places = [frame(p, normal(p) if callable(normal) else normal, t) for p, t, _ in along(path, L * 0.80)]
+    places = [frame(p, normal(p) if callable(normal) else normal, t) @ Matrix.Rotation(math.radians(rng.normal(0, 3)), 4, "X") for p, t, _ in along(path, L * 0.80)]
     return spread(link_ + stones, places)
 
 

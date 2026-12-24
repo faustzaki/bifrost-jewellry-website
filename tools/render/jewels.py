@@ -281,9 +281,11 @@ def mat_melee():
     """Small stones: plain glass mixed with bright facets, so they read white and stay noise-free."""
     m, t, out = nodes("melee")
     g = t.nodes.new("ShaderNodeBsdfGlass"); g.inputs["Roughness"].default_value = 0; g.inputs["IOR"].default_value = 2.418
-    f = t.nodes.new("ShaderNodeBsdfGlossy"); f.inputs["Color"].default_value = (0.96, 0.97, 1, 1); f.inputs["Roughness"].default_value = 0.06
-    mix = t.nodes.new("ShaderNodeMixShader"); mix.inputs[0].default_value = 0.55
-    t.links.new(g.outputs[0], mix.inputs[1]); t.links.new(f.outputs[0], mix.inputs[2]); t.links.new(mix.outputs[0], out.inputs["Surface"])
+    f = t.nodes.new("ShaderNodeBsdfGlossy"); f.inputs["Color"].default_value = (1, 1, 1, 1); f.inputs["Roughness"].default_value = 0.04
+    mix = t.nodes.new("ShaderNodeMixShader"); mix.inputs[0].default_value = 0.5
+    t.links.new(g.outputs[0], mix.inputs[1]); t.links.new(f.outputs[0], mix.inputs[2]); em = t.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 0.02
+    add = t.nodes.new("ShaderNodeAddShader"); t.links.new(mix.outputs[0], add.inputs[0]); t.links.new(em.outputs[0], add.inputs[1])
+    t.links.new(add.outputs[0], out.inputs["Surface"])
     return m
 
 

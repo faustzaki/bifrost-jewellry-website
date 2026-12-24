@@ -65,7 +65,7 @@ elif name == "tennis-necklace":
     ms, sc = [], []
     for p, t, u in along(path, lambda u: 0.40 * (0.62 + 0.38 * math.exp(-(((u - 0.5) / 0.2) ** 2)))):
         k = 0.62 + 0.38 * math.exp(-(((u - 0.5) / 0.2) ** 2))
-        ms.append(frame(p, (0, -1, 0.12), t)); sc.append(k)
+        ms.append(frame(p, (0, -1, 0.12), t) @ Matrix.Rotation(R(rng.normal(0, 6)), 4, "X") @ Matrix.Rotation(R(rng.normal(0, 5)), 4, "Y")); sc.append(k)
     spread(collet(0.185, metal("platinum"), melee()), ms, sc)
     camera((0.5, -10.5, 4.0), (0.0, 0.4, 3.35), 74, (0, 0.4, 2.2), 4)
 elif name == "tennis-bracelet":
@@ -73,7 +73,7 @@ elif name == "tennis-bracelet":
     path = [(2.55 * math.cos(a), 2.05 * math.sin(a), 0.27) for a in np.linspace(0, TAU, 240)]
     n = 46; L = sum((Vector(b) - Vector(a)).length for a, b in zip(path, path[1:]))
     pts = along(path, L / n)[:n]
-    spread(collet(0.148, metal("yellow"), melee()), [frame(p, (p.x / 2.55 ** 2, p.y / 2.05 ** 2, 0.08), t) for p, t, _ in pts])
+    spread(collet(0.148, metal("yellow"), melee()), [frame(p, (p.x / 2.55 ** 2, p.y / 2.05 ** 2, 0.08), t) @ Matrix.Rotation(R(rng.normal(0, 5)), 4, "X") @ Matrix.Rotation(R(rng.normal(0, 4)), 4, "Y") for p, t, _ in pts])
     camera((0.8, -11.5, 7.6), (0.05, 0.0, 0.2), 68, (0.3, -2.0, 0.27), 3.6)
 elif name == "cuban-star":
     hang(CLAY)
