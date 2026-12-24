@@ -10,15 +10,17 @@ export function PieceFigure({
   sizes,
   href,
   drift = 0,
+  dark,
   as: Heading = "h3",
 }: {
   image: StaticImageData;
   alt: string;
   name: string;
-  note: string;
+  note: React.ReactNode;
   sizes: string;
   href: string;
   drift?: number;
+  dark?: boolean;
   as?: "h2" | "h3";
 }) {
   return (
@@ -38,11 +40,11 @@ export function PieceFigure({
           />
         </div>
       </div>
-      <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <div className="mt-5">
         <Heading className="font-display text-3xl underline decoration-transparent decoration-1 underline-offset-8 transition-colors duration-300 group-hover:decoration-current">
           {name}
         </Heading>
-        <p className="text-sm text-ink-muted">{note}</p>
+        <div className={`mt-1.5 text-sm ${dark ? "text-canvas/75" : "text-ink-muted"}`}>{note}</div>
       </div>
     </Link>
   );

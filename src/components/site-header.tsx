@@ -10,8 +10,12 @@ export function SiteHeader({ overlay }: { overlay: boolean }) {
       <div
         className={`mx-auto flex max-w-[100rem] items-center justify-between gap-6 px-5 py-3 lg:px-12 ${overlay ? "lg:py-7" : "lg:py-5"}`}
       >
-        <Link href="/" className="inline-flex min-h-11 items-center font-display text-2xl lg:text-3xl">
-          Bifrost
+        <Link
+          href="/"
+          aria-label="Bifrost Jewellery, home"
+          className={`inline-flex min-h-11 items-center ${overlay ? "" : "text-accent"}`}
+        >
+          <span className="wordmark w-36 lg:w-48" />
         </Link>
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex gap-10 text-sm">

@@ -34,11 +34,17 @@ uniform float uRound;
 uniform vec3 uEye;
 uniform mat3 uToWorld;
 uniform float uTint;
+uniform vec3 uAbsorb;
+uniform float uIor;
 varying vec3 vPos;
 varying vec3 vFacet;
 ${studio}
 vec3 sky(vec3 d) { return studio(normalize(uToWorld * d)); }
-float fresnel(float c) { return 0.172 + 0.828 * pow(1.0 - c, 5.0); }
+float fresnel(float c) {
+  float f0 = (uIor - 1.0) / (uIor + 1.0);
+  f0 *= f0;
+  return f0 + (1.0 - f0) * pow(1.0 - c, 5.0);
+}
 
 void main() {
   vec3 n = normalize(vFacet);
@@ -47,8 +53,8 @@ void main() {
   vec3 color = f * sky(reflect(eye, n));
   vec3 through = vec3(1.0 - f);
   vec3 ro = vPos;
-  vec3 rd = refract(eye, n, 1.0 / 2.418);
-  vec3 absorb = uTint * vec3(0.02, 0.09, 0.42);
+  vec3 rd = refract(eye, n, 1.0 / uIor);
+  vec3 absorb = uAbsorb + uTint * vec3(0.02, 0.09, 0.42);
 
   for (int b = 0; b < ${bounces}; b++) {
     float t = 1e3;
@@ -71,12 +77,12 @@ void main() {
     ro += rd * t;
     through *= exp(-absorb * t);
 
-    vec3 g = refract(rd, -fn, 2.418);
+    vec3 g = refract(rd, -fn, uIor);
     float kr = 1.0;
     if (dot(g, g) > 0.0) {
       kr = fresnel(max(0.0, dot(g, fn)));
-      vec3 r = refract(rd, -fn, 2.385);
-      vec3 v = refract(rd, -fn, 2.462);
+      vec3 r = refract(rd, -fn, uIor - 0.033);
+      vec3 v = refract(rd, -fn, uIor + 0.044);
       vec3 cg = sky(g);
       vec3 cr = dot(r, r) > 0.0 ? sky(r) : cg;
       vec3 cv = dot(v, v) > 0.0 ? sky(v) : vec3(0.0);

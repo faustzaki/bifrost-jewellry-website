@@ -12,7 +12,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Bifrost Jewellery", template: "%s | Bifrost Jewellery" },
-  description: "Fine diamond jewellery, natural and lab-grown, with private consultations.",
+  description: "Fine jewellery and custom pieces with natural and lab-grown diamonds, rubies, emeralds and sapphires.",
   // Pre-launch: remove when the store opens.
   robots: { index: false, follow: false },
 };

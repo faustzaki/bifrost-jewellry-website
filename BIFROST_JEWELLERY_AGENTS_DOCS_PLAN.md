@@ -194,18 +194,20 @@ Must contain:
   | `--ql-ink` | `#1A1A1A` | primary text | 16.42:1 on canvas ✅ AA/AAA |
   | `--ql-ink-muted` | `#6B6259` | secondary text | 5.63:1 on canvas ✅ AA |
   | `--ql-line` | `#E7E2DA` | hairlines, borders | non-text |
-  | `--ql-gold` | `#9C7C3F` | ornament / display-size accent only | 3.69:1 on canvas, 4.45:1 on ink: **≥24px only on both** |
-  | `--ql-gold-deep` | `#7C6236` | gold **small text** on canvas | 5.42:1 ✅ AA |
+  | `--ql-accent` | `#183580` | logo blue: links, primary buttons, chosen options, category titles | 10.65:1 on canvas ✅ AA/AAA |
+  | `--ql-navy` | `#0A1842` | footer, menu, custom section; text on it is canvas | 16.21:1 with canvas ✅ |
   | `--ql-ink-surface` | `#1A1A1A` | dark editorial blocks / footer | white text 17.40:1 ✅ |
   | `--ql-success` | `#15803D` | success | — |
   | `--ql-error` | `#B3261E` | error | — |
 
-  Rule lines: gold NEVER as normal-size text, on canvas (use `--ql-gold-deep`) or on ink (use white); no pure black `#000`; no gradients as decoration.
+  Rule lines: the accent is the blue of the logo (changed at the user's request, December 2026; it replaces gold); never blue text on dark, use canvas; no pure black `#000`; no gradients as decoration.
 - **§3 Typography:** `Cormorant Garamond` display (weights 400/500), `Inter` body/UI, certificate/SKU/order codes use `Inter` with `tabular-nums slashed-zero` (no third font). Locked type scale table with steps `xs 12 → sm 14 → base 16 → md 18 → lg 24 → xl 32 → 2xl 48 → 3xl 64 → 4xl 88` (rem values, usage column) — forbid sizes off-list.
 - **§4 Spacing & layout:** container max-width 1280px, side padding 20px mobile / 48px desktop; 12-col desktop grid; section rhythm `py-24 lg:py-32`; radius: cards 2px (near-square, editorial), buttons pill; hairline borders only, no heavy shadows.
 - **§5 Components table** (Component | Variants): Button (`primary`, `outline`, `quiet`), Input, Select, QuantityStepper, ProductCard, CollectionCard, FilterPanel, Gallery/Lightbox, SizeGuide, Badge (`origin`, `availability`, `certification`), Modal, Toast, Accordion (FAQ), Navbar (`transparent-over-hero`, `solid`), Footer, AppointmentPicker, Tabs.
 - **§6 Motion** (changed at the user's request, December 2026): interface feedback 300–500ms, ease `cubic-bezier(0.22,1,0.36,1)`; one hero entrance up to 1.1s. **Desktop only** (`min-width: 1024px`, hover, fine pointer): parallax on images of at most 6% (never on text), a pinned 3D ring driven by scroll, one image that opens to full width, Lenis smooth scroll. **Phones and tablets:** no parallax, no pinning, no smooth scroll; the 3D ring turns slowly and can be dragged. `prefers-reduced-motion` switches all of it off. Every looping video has a pause button and stops off screen. Still forbidden: marquee, cursor followers, auto-rotating carousels.
-- **Pages built so far:** `/`, `/pieces`, `/pieces/[slug]`, `/custom` (3D ring designer, the design is kept in the address), `/guides`. Phones use a full-screen hamburger menu. Prices and specifications are sample data in `src/lib/catalog.ts` and must stay labelled as such until replaced.
+- **Pages built so far:** `/`, `/pieces`, `/pieces/[slug]`, `/custom/brief`, `/custom` (3D ring designer, the design is kept in the address), `/guides`. Phones use a full-screen hamburger menu. Prices and specifications are sample data in `src/lib/catalog.ts` and must stay labelled as such until replaced.
+- **Logo:** the wordmark (`public/brand/wordmark.webp`, a mask that takes the text color) is used in the header, menu and footer; the emblem (`src/assets/emblem.webp`) keeps its own blue on white and is never inverted. The tab icon is the B of the wordmark.
+- **Catalogue:** rings, necklaces, bracelets, earrings, piercings, grills, glasses, custom chains and objects (buckle, phone case, name and star chains), loose stones (diamond, ruby, emerald, sapphire). Every piece shows IDR and USD. Anything that is not a ring goes through `/custom/brief`.
 - **3D and imagery:** stills and video use `tools/render/jewels.py`; the browser builds the same ring from a config in `src/lib/ring`. Diamonds are ray traced in a fragment shader (`src/lib/ring`). 3D code loads only near its section and draws only when something changes. Renders stand in until real photography exists, and the footer says they are renders.
 - **§7 Accessibility checklist** (the master `UI_UX.md` checklist verbatim, threshold 4.5:1 / 3:1).
 - **§8 Content & voice (quiet-luxury copy rules) — hard rules:** no exclamation marks; no "Sale/Discount/% off/Deal"; no ALL-CAPS shouting (section labels may be uppercase 12px/0.12em tracking); sentence case for headings; describe provenance/craft not urgency; never invent certification claims; every claim about a stone must trace to a `certificate_number`.
@@ -365,7 +367,7 @@ Docs-only deliverable — proof is structural + link integrity (no runtime to ex
 5. **Index ⇄ filesystem match** — every `*.md` named in `AGENTS.md` tables exists on disk, and every `.md` on disk is referenced by `AGENTS.md` (allowing `_TEMPLATE.md` and directory `README.md`).
 6. **Mermaid sanity** — every ```` ```mermaid ```` fence has a matching closing fence and a non-empty first line (`graph|erDiagram|sequenceDiagram|flowchart`); count blocks per file with `grep -rc '```mermaid' .AGENTS`.
 7. **Token consistency** — the color/typography tokens in `UI_UX.md §2–3` appear identically in `CODING_RULES.md`; `grep -n "ql-" .AGENTS/UI_UX.md .AGENTS/CODING_RULES.md` shows the same set.
-8. **Palette contrast already verified** (this session, via the contrast tool): ink/canvas 16.42, muted/canvas 5.63, gold-deep/canvas 5.42, white/ink 17.40 (all AA); gold/canvas 3.69 and gold/ink 4.45 → large-text-only rule. Re-check only if values change.
+8. **Palette contrast already verified** (this session, via the contrast tool): ink/canvas 16.42, muted/canvas 5.63, gold-deep/canvas 5.42, white/ink 17.40 (all AA); accent/canvas and navy/canvas pass AAA. Re-check only if values change.
 
 ## Assumptions & contingencies
 

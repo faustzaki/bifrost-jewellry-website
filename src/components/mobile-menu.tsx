@@ -53,12 +53,17 @@ export function MobileMenu() {
         ref={dialog}
         aria-label="Menu"
         onClose={() => setOpen(false)}
-        className="menu on-dark fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-night text-canvas"
+        className="menu on-dark fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-navy text-canvas"
       >
         <div className="flex min-h-full flex-col px-5 pb-8 pt-3">
           <div className="flex items-center justify-between">
-            <Link href="/" onClick={close} className="inline-flex min-h-11 items-center font-display text-2xl">
-              Bifrost
+            <Link
+              href="/"
+              onClick={close}
+              className="inline-flex min-h-11 items-center"
+              aria-label="Bifrost Jewellery, home"
+            >
+              <span className="wordmark w-36" />
             </Link>
             <button
               type="button"
@@ -82,7 +87,11 @@ export function MobileMenu() {
             <ul>
               {nav.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} onClick={close} className="block py-3 font-display text-5xl leading-none">
+                  <Link
+                    href={link.href}
+                    onClick={close}
+                    className="block py-2.5 font-display text-[2.75rem] leading-none"
+                  >
                     {link.label}
                   </Link>
                 </li>

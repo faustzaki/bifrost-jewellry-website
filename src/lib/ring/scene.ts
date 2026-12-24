@@ -18,7 +18,7 @@ import {
   Vector4,
   WebGLRenderer,
 } from "three";
-import { metals, type RingConfig, type Shape } from "./config";
+import { gems, metals, type RingConfig, type Shape } from "./config";
 import { metalwork, stoneRadius } from "./metalwork";
 import { roomFragment, roomVertex, stoneFragment, stoneVertex } from "./shaders";
 import { stoneMesh, stonePlanes, type Plane } from "./stone";
@@ -73,6 +73,8 @@ export function createRing(canvas: HTMLCanvasElement, light: boolean) {
       uEye: { value: new Vector3() },
       uToWorld: { value: new Matrix3() },
       uTint: { value: 0 },
+      uAbsorb: { value: new Vector3() },
+      uIor: { value: gems.diamond.ior as number },
     },
   });
 
@@ -91,7 +93,7 @@ export function createRing(canvas: HTMLCanvasElement, light: boolean) {
   let radius = 1;
   let width = 1;
   let height = 1;
-  let built: Omit<RingConfig, "metal"> | undefined;
+  let built: Omit<RingConfig, "metal" | "gem"> | undefined;
   let gem: { planes: Plane[]; depth: number };
 
   return {
@@ -106,6 +108,8 @@ export function createRing(canvas: HTMLCanvasElement, light: boolean) {
     },
     set(config: RingConfig) {
       targetColor.set(metals[config.metal].color);
+      stoneMaterial.uniforms.uAbsorb.value.set(...gems[config.gem].absorb);
+      stoneMaterial.uniforms.uIor.value = gems[config.gem].ior;
       if (!built) metalMaterial.color.copy(targetColor);
       if (built?.shape !== config.shape) {
         const next = cut(config.shape);

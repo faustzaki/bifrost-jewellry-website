@@ -1,15 +1,15 @@
 import Image from "next/image";
-import bands from "@/assets/bands.jpg";
 import boutique from "@/assets/boutique.jpg";
 import hero from "@/assets/hero.jpg";
-import pendant from "@/assets/pendant.jpg";
-import solitaire from "@/assets/solitaire.jpg";
 import stones from "@/assets/stones.jpg";
 import Link from "next/link";
+import { FromPrice } from "@/components/from-price";
 import { HeroVideo } from "@/components/hero-video";
 import { PageShell } from "@/components/page-shell";
 import { PieceFigure } from "@/components/piece-figure";
 import { RingStage } from "@/components/ring-stage";
+import { SampleNotice } from "@/components/sample-notice";
+import { type Category, categories, findPiece } from "@/lib/catalog";
 
 const container = "mx-auto max-w-[100rem] px-5 lg:px-12";
 const h2 = "font-display text-5xl leading-none lg:text-[4rem]";
@@ -87,7 +87,7 @@ export default function Home() {
                 className={`${container} border-t border-line py-8 desk:flex desk:h-screen desk:items-center desk:border-0 desk:py-0 ${c.side === "right" ? "desk:justify-end" : ""}`}
               >
                 <div className="grid max-w-sm grid-cols-[6.5rem_1fr] items-baseline desk:block">
-                  <h3 className="font-display text-3xl text-gold desk:text-[5.5rem] desk:leading-none">{c.term}</h3>
+                  <h3 className="font-display text-3xl text-accent desk:text-[5.5rem] desk:leading-none">{c.term}</h3>
                   <div className="text-ink-muted desk:mt-6 desk:text-lg">
                     <p>{c.text}</p>
                     {"aside" in c && (
@@ -102,64 +102,64 @@ export default function Home() {
       </section>
 
       <section id="collections" className={`${container} py-24 lg:py-40`}>
-        <div className="grid gap-y-16 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-0">
-          <div className="lg:col-span-7">
-            <PieceFigure
-              image={solitaire}
-              href="/pieces/solitaire-ring"
-              drift={5}
-              name="Solitaires"
-              note="A single stone, held simply."
-              alt="Gold solitaire ring leaning on a pale plaster step in late sun"
-              sizes="(min-width: 1024px) 56vw, 100vw"
-            />
-          </div>
-          <div className="max-lg:order-first lg:col-span-4 lg:col-start-9 lg:pt-10">
+        <div className="grid gap-y-14 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-0">
+          <div className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:pt-10">
             <h2 className={h2}>Collections</h2>
             <p className="mt-6 max-w-xs text-lg text-ink-muted">
-              Four forms to begin with, or{" "}
-              <Link
-                href="/custom"
-                className="text-ink underline decoration-line decoration-1 underline-offset-4 transition-colors duration-300 hover:decoration-ink"
-              >
-                design a ring of your own
-              </Link>
-              .
+              From a single stone on a plain band to a full diamond chain.
             </p>
-            <div className="mt-56 max-lg:hidden">
-              <PieceFigure
-                image={pendant}
-                href="/pieces/round-pendant"
-                drift={6}
-                name="Pendants"
-                note="Light, close to the skin."
-                alt="Round diamond pendant on a fine gold chain against plaster"
-                sizes="32vw"
-              />
-            </div>
+            <SampleNotice className="mt-6 max-w-xs" />
           </div>
-          <div className="lg:hidden">
-            <PieceFigure
-              image={pendant}
-              href="/pieces/round-pendant"
-              drift={0}
-              name="Pendants"
-              note="Light, close to the skin."
-              alt="Round diamond pendant on a fine gold chain against plaster"
-              sizes="100vw"
-            />
+          <div className="lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+            <HomePiece slug="solitaire-ring" drift={5} sizes="(min-width: 1024px) 56vw, 100vw" />
+          </div>
+          <div className="lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:self-end">
+            <HomePiece slug="cuban-star-chain" drift={6} sizes="(min-width: 1024px) 32vw, 100vw" />
           </div>
           <div className="lg:col-span-5 lg:col-start-3 lg:mt-24">
-            <PieceFigure
-              image={bands}
-              href="/pieces"
-              drift={6}
-              name="Bands"
-              note="Made to be worn every day."
-              alt="Three stacked bands in platinum, yellow gold and rose gold"
-              sizes="(min-width: 1024px) 40vw, 100vw"
-            />
+            <HomePiece slug="tennis-bracelet" drift={6} sizes="(min-width: 1024px) 40vw, 100vw" />
           </div>
+        </div>
+        <nav aria-label="All categories" className="mt-20 lg:mt-40">
+          <ul className="border-t border-line md:grid md:grid-cols-3 md:gap-x-8 md:border-0">
+            {(Object.keys(categories) as Category[]).map((id) => (
+              <li key={id} className="border-b border-line md:border-t md:border-b-0">
+                <Link
+                  href={`/pieces#${id}`}
+                  className="flex min-h-16 items-center font-display text-3xl leading-tight transition-colors duration-300 hover:text-accent lg:min-h-24"
+                >
+                  {categories[id]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </section>
+
+      <section aria-labelledby="custom-title" className="on-dark bg-navy text-canvas">
+        <div className={`${container} grid gap-12 py-20 lg:grid-cols-12 lg:items-end lg:gap-8 lg:py-32`}>
+          <div className="lg:col-span-4 lg:self-center">
+            <h2 id="custom-title" className={h2}>
+              If it can hold a stone, we can set it
+            </h2>
+            <p className="mt-6 max-w-sm text-lg text-canvas/80">
+              Chains with your name, grills, glasses, a belt buckle, the back of your phone. Made once, for you.
+            </p>
+            <Link
+              href="/custom/brief"
+              className="mt-9 inline-flex min-h-12 items-center rounded-full bg-canvas px-8 text-accent transition-opacity duration-300 hover:opacity-85"
+            >
+              Start a custom piece
+            </Link>
+          </div>
+          {[
+            { slug: "diamond-grills", span: "lg:col-span-4", drift: 5 },
+            { slug: "diamond-phone-case", span: "lg:col-span-3 lg:col-start-10", drift: 6 },
+          ].map(({ slug, span, drift }) => (
+            <div key={slug} className={span}>
+              <HomePiece slug={slug} drift={drift} sizes="(min-width: 1024px) 33vw, 100vw" dark />
+            </div>
+          ))}
         </div>
       </section>
 
@@ -200,6 +200,24 @@ export default function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="stones-title" className={`${container} py-24 lg:py-40`}>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <h2 id="stones-title" className={h2}>
+            Ruby, emerald, sapphire
+          </h2>
+          <p className="max-w-md text-lg text-ink-muted">
+            Loose or set. Each one can take the place of the diamond in any ring you design.
+          </p>
+        </div>
+        <ul className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-3 lg:mt-20">
+          {["loose-ruby", "loose-emerald", "loose-sapphire"].map((slug) => (
+            <li key={slug}>
+              <HomePiece slug={slug} drift={4} sizes="(min-width: 640px) 33vw, 100vw" />
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section id="boutique" aria-labelledby="boutique-title" className="relative overflow-hidden bg-line lg:h-screen">
         <div
           data-parallax="5"
@@ -226,5 +244,22 @@ export default function Home() {
         </div>
       </section>
     </PageShell>
+  );
+}
+
+function HomePiece({ slug, drift, sizes, dark }: { slug: string; drift: number; sizes: string; dark?: boolean }) {
+  const piece = findPiece(slug);
+  if (!piece) throw new Error(`Unknown piece: ${slug}`);
+  return (
+    <PieceFigure
+      image={piece.images[0].src}
+      alt={piece.images[0].alt}
+      href={`/pieces/${slug}`}
+      name={piece.name}
+      note={<FromPrice piece={piece} />}
+      drift={drift}
+      sizes={sizes}
+      dark={dark}
+    />
   );
 }

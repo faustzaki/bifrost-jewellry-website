@@ -16,13 +16,18 @@ const pose = (): Pose => ({ turn: 34, lift: 22, distance: 6.9, height: 0.46, off
 
 export function PieceView({ piece }: { piece: Piece }) {
   const ring = useRef<RingHandle>(null);
-  const [metal, setMetal] = useState<Metal>(piece.metals[0]);
+  const [metal, setMetal] = useState<Metal>(piece.metals[0] ?? "yellow");
   const [origin, setOrigin] = useState<Origin>("natural");
   const [size, setSize] = useState("");
 
   const base = (piece.prices.find((p) => p.origin === origin) ?? piece.prices[0]).price;
-  const price = metal === "platinum" ? add(base, piece.platinumExtra) : base;
-  const custom = `/custom?${new URLSearchParams({ metal, origin, ...(size && { size }) })}`;
+  const price = metal === "platinum" && piece.platinumExtra ? add(base, piece.platinumExtra) : base;
+  const isRing = piece.category === "rings";
+  const start = { ...piece.model, metal, origin, ...(isRing && size && { size }) };
+  const custom = piece.model
+    ? `/custom?${new URLSearchParams(Object.entries(start).map(([k, v]) => [k, String(v)]))}`
+    : `/custom/brief?item=${piece.brief ?? { necklaces: "necklace", bracelets: "bracelet", earrings: "earrings", piercings: "earrings" }[piece.category as string] ?? "other"}`;
+  const cta = piece.category === "stones" ? "Set it in a ring" : "Make it your own";
   const photo = (i: number, eager = false) => (
     <div key={i} className="relative aspect-[4/5] overflow-hidden rounded-sm bg-line">
       <Image
@@ -52,28 +57,28 @@ export function PieceView({ piece }: { piece: Piece }) {
           <p className="mt-6 text-ink-muted">{piece.description}</p>
 
           <div className="mt-8 grid gap-7">
-            <fieldset>
-              <legend className="text-sm font-medium">
-                Metal: <span className="font-normal text-ink-muted">{metals[metal].label}</span>
-              </legend>
-              <div className="-ml-2.5 mt-1 flex">
-                <MetalPicker value={metal} onChange={setMetal} options={piece.metals} />
-              </div>
-            </fieldset>
-            {piece.prices.length > 1 && (
-              <Choices legend="Diamond origin" name="origin" value={origin} options={origins} onChange={setOrigin} />
+            {piece.metals.length > 0 && (
+              <fieldset>
+                <legend className="text-sm font-medium">
+                  Metal: <span className="font-normal text-ink-muted">{metals[metal].label}</span>
+                </legend>
+                <div className="-ml-2.5 mt-1 flex">
+                  <MetalPicker value={metal} onChange={setMetal} options={piece.metals} />
+                </div>
+              </fieldset>
             )}
-            {piece.sizes && <SizeSelect sizes={piece.sizes} value={size} onChange={setSize} />}
+            {piece.prices.length > 1 && (
+              <Choices legend="Stone origin" name="origin" value={origin} options={origins} onChange={setOrigin} />
+            )}
+            {piece.size && <SizeSelect {...piece.size} value={size} onChange={setSize} />}
           </div>
 
-          {piece.model && (
-            <Link
-              href={custom}
-              className="mt-8 flex min-h-12 items-center justify-center rounded-full bg-ink px-8 text-canvas transition-opacity duration-300 hover:opacity-85"
-            >
-              Make it your own
-            </Link>
-          )}
+          <Link
+            href={custom}
+            className="mt-8 flex min-h-12 items-center justify-center rounded-full bg-accent px-8 text-canvas transition-opacity duration-300 hover:opacity-85"
+          >
+            {cta}
+          </Link>
           <p className="mt-4 text-sm text-ink-muted">Made to order. Online ordering is not open yet.</p>
 
           <h2 className="mt-10 font-display text-2xl">Details</h2>
@@ -97,11 +102,11 @@ export function PieceView({ piece }: { piece: Piece }) {
       </div>
 
       <div className="grid content-start gap-8 lg:col-span-7">
-        {piece.model && (
+        {piece.model && isRing && (
           <div className="relative aspect-[4/5] rounded-sm border border-line max-lg:-order-1">
             <RingCanvas
               ref={ring}
-              config={{ ...defaultRing, metal }}
+              config={{ ...defaultRing, ...piece.model, metal }}
               pose={pose}
               label={`${piece.name} in ${metals[metal].label.toLowerCase()}, shown in 3D`}
             />

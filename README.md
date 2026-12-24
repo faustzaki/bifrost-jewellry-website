@@ -7,7 +7,7 @@ npm install
 npm run dev    # http://localhost:3000
 ```
 
-Current state: homepage, pieces, custom ring designer and guides. No database, checkout or booking yet.
+Current state: homepage, 22 pieces in 9 categories, custom ring designer, custom brief and guides. No database, checkout or booking yet.
 
 **Sample data:** prices and specifications in `src/lib/catalog.ts` are placeholders. Replace them, then set `SAMPLE_DATA` to `false` to remove the notice.
 
@@ -17,6 +17,7 @@ Stills and video come from the Blender model in `tools/render`; the browser buil
 
 ```bash
 python tools/render/stills.py solitaire out.png 1200 1500 96   # also: bands, pave, plain, macro, pendant, stones, boutique
+python tools/render/catalogue.py grills out.png 1000 1250 48          # every other piece; names are in the file
 python tools/render/hero.py out.png 1920 1080 160              # hero still
 python tools/render/hero.py frames/ 1280 720 44 0 60 120       # first half of the loop; play it back in reverse for the rest
 ```

@@ -3,7 +3,7 @@
 /* Desktop with a real pointer: the only place scroll-linked motion and pinning run. */
 @custom-variant desk (@media (min-width: 1024px) and (hover: hover) and (pointer: fine));
 
-/* Tokens: see the UI_UX section of the spec. Gold is for text of 24px and up only. */
+/* Tokens: see the UI_UX section of the spec. Accent and navy come from the logo; on dark, text is canvas, never accent. */
 @theme {
   --color-*: initial;
   --color-canvas: #faf8f5;
@@ -11,8 +11,8 @@
   --color-ink: #1a1a1a;
   --color-ink-muted: #6b6259;
   --color-line: #e7e2da;
-  --color-gold: #9c7c3f;
-  --color-gold-deep: #7c6236;
+  --color-accent: #183580;
+  --color-navy: #0a1842;
   --color-night: #14110f;
 
   --font-display: var(--font-cormorant), Georgia, serif;
@@ -36,7 +36,7 @@ h3 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-gold-deep);
+  outline: 2px solid var(--color-accent);
   outline-offset: 4px;
 }
 
@@ -58,7 +58,7 @@ h3 {
 .line {
   display: block;
   overflow: clip;
-  overflow-clip-margin: 0.12em;
+  overflow-clip-margin: 0.3em;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -76,7 +76,7 @@ h3 {
 
 @keyframes rise {
   from {
-    transform: translateY(112%);
+    transform: translateY(135%);
   }
 }
 
@@ -98,7 +98,7 @@ html.lenis body {
 
 /* Mobile menu */
 .menu::backdrop {
-  background: var(--color-night);
+  background: var(--color-navy);
 }
 @media (prefers-reduced-motion: no-preference) {
   .menu {
@@ -116,5 +116,19 @@ html.lenis body {
     .menu[open] {
       opacity: 0;
     }
+  }
+}
+
+/* The wordmark is a mask, so it takes the text colour of wherever it sits. */
+.wordmark {
+  display: block;
+  aspect-ratio: 860 / 176;
+  background: currentColor;
+  mask: url("/brand/wordmark.webp") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .wordmark {
+    background: CanvasText;
+    forced-color-adjust: none;
   }
 }

@@ -49,7 +49,7 @@ export function MetalPicker({
         className="peer sr-only"
       />
       <span
-        className="size-6 rounded-full ring-1 ring-transparent ring-offset-4 ring-offset-canvas transition-shadow duration-300 peer-checked:ring-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-8 peer-focus-visible:outline-gold-deep"
+        className="size-6 rounded-full ring-1 ring-transparent ring-offset-4 ring-offset-canvas transition-shadow duration-300 peer-checked:ring-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-8 peer-focus-visible:outline-accent"
         style={{ backgroundColor: metals[id].swatch }}
       />
       <span className="sr-only">{metals[id].label}</span>

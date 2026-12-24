@@ -9,7 +9,7 @@ export default function NotFound() {
         <p className="mt-6 max-w-md text-lg text-ink-muted">The link may be old, or the piece may have been renamed.</p>
         <Link
           href="/pieces"
-          className="mt-10 inline-flex min-h-12 items-center rounded-full bg-ink px-8 text-canvas transition-opacity duration-300 hover:opacity-85"
+          className="mt-10 inline-flex min-h-12 items-center rounded-full bg-accent px-8 text-canvas transition-opacity duration-300 hover:opacity-85"
         >
           See all pieces
         </Link>

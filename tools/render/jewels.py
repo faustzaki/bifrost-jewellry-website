@@ -60,10 +60,48 @@ def link(name, bm, mat=None, smooth=False):
     return ob
 
 
-def diamond(name, radius, mat):
+def _facet(az, angle, r, z, up):
+    s, c = math.sin(math.radians(angle)), math.cos(math.radians(angle)) * up
+    return np.array([s * math.cos(math.radians(az)), s * math.sin(math.radians(az)), c]), s * r + c * z
+
+
+def cut_planes(shape="round"):
+    """Half-spaces for every cut. Same recipes as src/lib/ring/stone.ts."""
+    if shape == "round":
+        return brilliant_planes()
+    if shape == "oval":
+        out = []
+        for n, d in brilliant_planes():
+            m = np.array([n[0] / 0.86, n[1] / 1.2, n[2]])
+            l = np.linalg.norm(m)
+            out.append((m / l, d / l))
+        return out
+    if shape == "cushion":
+        reach = lambda x, y: 0.94 * (abs(x) ** 1.5 + abs(y) ** 1.5) ** (1 / 1.5)
+        out = []
+        for n, d in brilliant_planes():
+            s = math.hypot(n[0], n[1])
+            out.append((n, d if s < 1e-6 else d + s * (reach(n[0] / s, n[1] / s) - 1)))
+        return out
+    a, b, g = 0.76, 1.06, 0.018        # emerald: stepped, cut corners
+    out = [(np.array([0, 0, 1.0]), g + 0.25)]
+    for k in range(8):
+        az = 45 * k
+        r = (a + b) / math.sqrt(2) - 0.2 if k % 2 else (b if k % 4 else a)
+        out.append((np.array([math.cos(math.radians(az)), math.sin(math.radians(az)), 0]), r))
+        for up, steps in ((1, ((46, 0.1), (35, 0.13), (24, 0))), (-1, ((53, 0.22), (44, 0.26), (36, 0)))):
+            inset, z = 0, g * up
+            for angle, step in steps:
+                out.append(_facet(az, angle, r - inset, z, up))
+                inset += step
+                z += up * step * math.tan(math.radians(angle))
+    return out
+
+
+def diamond(name, radius, mat, shape="round"):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=4)
-    for n, d in brilliant_planes():
+    for n, d in cut_planes(shape):
         geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
         res = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=Vector(n * d), plane_no=Vector(n), clear_outer=True, dist=1e-6)
         edges = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
@@ -215,13 +253,17 @@ def nodes(name):
     return m, t, t.nodes.new("ShaderNodeOutputMaterial")
 
 
-def mat_gem(spread=0.03):
-    """Diamond with dispersion: one refraction per primary, each with its own IOR."""
-    m, t, out = nodes("diamond")
+GEMS = {"diamond": ((1, 1, 1), 2.418), "ruby": ((0.80, 0.035, 0.10), 2.0), "emerald": ((0.03, 0.58, 0.30), 1.95), "sapphire": ((0.07, 0.17, 0.78), 2.0)}
+
+
+def mat_gem(spread=0.03, gem="diamond"):
+    """A cut stone with dispersion: one refraction per primary, each with its own IOR."""
+    m, t, out = nodes(gem)
+    tint, base = GEMS[gem]
     prev = None
-    for col, ior in (((1, 0, 0, 1), 2.418 - spread), ((0, 1, 0, 1), 2.418), ((0, 0, 1, 1), 2.418 + spread * 1.3)):
+    for i, ior in enumerate((base - spread, base, base + spread * 1.3)):
         g = t.nodes.new("ShaderNodeBsdfGlass")
-        g.inputs["Color"].default_value = col
+        g.inputs["Color"].default_value = tuple(tint[i] if k == i else 0 for k in range(3)) + (1,)
         g.inputs["Roughness"].default_value = 0
         g.inputs["IOR"].default_value = ior
         if prev:
@@ -232,6 +274,16 @@ def mat_gem(spread=0.03):
         else:
             prev = g
     t.links.new(prev.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def mat_melee():
+    """Small stones: plain glass mixed with bright facets, so they read white and stay noise-free."""
+    m, t, out = nodes("melee")
+    g = t.nodes.new("ShaderNodeBsdfGlass"); g.inputs["Roughness"].default_value = 0; g.inputs["IOR"].default_value = 2.418
+    f = t.nodes.new("ShaderNodeBsdfGlossy"); f.inputs["Color"].default_value = (0.96, 0.97, 1, 1); f.inputs["Roughness"].default_value = 0.06
+    mix = t.nodes.new("ShaderNodeMixShader"); mix.inputs[0].default_value = 0.55
+    t.links.new(g.outputs[0], mix.inputs[1]); t.links.new(f.outputs[0], mix.inputs[2]); t.links.new(mix.outputs[0], out.inputs["Surface"])
     return m
 
 
