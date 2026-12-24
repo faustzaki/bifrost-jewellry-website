@@ -52,6 +52,21 @@ elif name == "bands":          # three bands stacked loosely
     b = band("plain", 0.86, 0.13, 0.24, metal("yellow")); b.rotation_euler = (R(80), 0, R(-30)); b.location = (0.10, 0.06, 0.38)
     c = pave_band(metal("rose"), mat_gem(0.016), "p2"); c.rotation_euler = (R(66), 0, R(48)); c.location = (0.30, 0.10, 0.86)
     camera((0.2, -7.6, 5.0), (0.12, 0.1, 0.55), 88, (0.0, -0.8, 0.6), 3.2)
+elif name == "pave":           # one pave band standing in late sun
+    m = plaster_set(); daylight(20); sun(33, 205, 5.2)
+    block((5, 2.4, 0.9), (0.4, 2.1, 0.45), -8, m)
+    r = pave_band(metal("platinum"), mat_gem(0.012)); r.rotation_euler = (R(-20), 0, R(58)); r.location = (0, 0.16, 0.93)
+    camera((0.5, -8.4, 4.3), (0.05, 0.25, 0.88), 92, (0, -0.1, 1.2), 3.2)
+elif name == "plain":          # one plain band standing by a plaster step
+    m = plaster_set(); daylight(); sun(30, 222, 5.2)
+    block((5, 2.4, 0.5), (1.9, 2.4, 0.25), 16, m)
+    b = band("plain", 0.86, 0.13, 0.24, metal("yellow")); b.rotation_euler = (R(-9), 0, R(-38)); b.location = (0, 0.1, 0.98)
+    camera((0.5, -8.4, 4.3), (0.08, 0.2, 0.86), 88, (0, -0.2, 1.0), 3.2)
+elif name == "macro":          # the solitaire from above, close
+    m = plaster_set((0.25, 0.205, 0.165)); daylight(26); sun(36, 150, 4.6)
+    r = solitaire(metal("yellow"), mat_gem(0.012)); r.rotation_euler = (R(62), 0, R(-24)); r.location = (0, 0.75, 0.70)
+    bpy.context.view_layer.update(); f = bpy.data.objects["stone"].matrix_world.translation.copy()
+    camera((0.6, -6.6, 5.2), tuple(f + Vector((0.12, 0.25, -0.12))), 128, f, 3.2)
 elif name == "pendant":        # hanging against a plaster wall
     m = plaster_set((0.25, 0.205, 0.165)); daylight(24); sun(38, 232, 4.6)
     bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0.95, 0), rotation=(R(90), 0, 0)); bpy.context.object.data.materials.append(m)

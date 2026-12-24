@@ -95,3 +95,26 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: clip;
 }
+
+/* Mobile menu */
+.menu::backdrop {
+  background: var(--color-night);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu {
+    opacity: 0;
+    transition:
+      opacity 240ms var(--ease-quiet),
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
+  }
+  .menu[open] {
+    opacity: 1;
+    transition-duration: 360ms;
+  }
+  @starting-style {
+    .menu[open] {
+      opacity: 0;
+    }
+  }
+}

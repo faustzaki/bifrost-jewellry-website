@@ -1,11 +1,14 @@
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import bands from "@/assets/bands.jpg";
 import boutique from "@/assets/boutique.jpg";
 import hero from "@/assets/hero.jpg";
 import pendant from "@/assets/pendant.jpg";
 import solitaire from "@/assets/solitaire.jpg";
 import stones from "@/assets/stones.jpg";
+import Link from "next/link";
 import { HeroVideo } from "@/components/hero-video";
+import { PageShell } from "@/components/page-shell";
+import { PieceFigure } from "@/components/piece-figure";
 import { RingStage } from "@/components/ring-stage";
 
 const container = "mx-auto max-w-[100rem] px-5 lg:px-12";
@@ -37,7 +40,7 @@ const chapters = [
 
 export default function Home() {
   return (
-    <>
+    <PageShell overlay>
       <section className="on-dark relative h-svh min-h-[34rem] overflow-hidden bg-night text-canvas">
         <HeroVideo>
           <Image
@@ -101,8 +104,9 @@ export default function Home() {
       <section id="collections" className={`${container} py-24 lg:py-40`}>
         <div className="grid gap-y-16 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-0">
           <div className="lg:col-span-7">
-            <Piece
+            <PieceFigure
               image={solitaire}
+              href="/pieces/solitaire-ring"
               drift={5}
               name="Solitaires"
               note="A single stone, held simply."
@@ -113,11 +117,19 @@ export default function Home() {
           <div className="max-lg:order-first lg:col-span-4 lg:col-start-9 lg:pt-10">
             <h2 className={h2}>Collections</h2>
             <p className="mt-6 max-w-xs text-lg text-ink-muted">
-              The first pieces are being prepared.
+              Four forms to begin with, or{" "}
+              <Link
+                href="/custom"
+                className="text-ink underline decoration-line decoration-1 underline-offset-4 transition-colors duration-300 hover:decoration-ink"
+              >
+                design a ring of your own
+              </Link>
+              .
             </p>
             <div className="mt-56 max-lg:hidden">
-              <Piece
+              <PieceFigure
                 image={pendant}
+                href="/pieces/round-pendant"
                 drift={6}
                 name="Pendants"
                 note="Light, close to the skin."
@@ -127,8 +139,9 @@ export default function Home() {
             </div>
           </div>
           <div className="lg:hidden">
-            <Piece
+            <PieceFigure
               image={pendant}
+              href="/pieces/round-pendant"
               drift={0}
               name="Pendants"
               note="Light, close to the skin."
@@ -137,8 +150,9 @@ export default function Home() {
             />
           </div>
           <div className="lg:col-span-5 lg:col-start-3 lg:mt-24">
-            <Piece
+            <PieceFigure
               image={bands}
+              href="/pieces"
               drift={6}
               name="Bands"
               note="Made to be worn every day."
@@ -149,7 +163,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="origin-title" className="relative">
+      <section id="origin" aria-labelledby="origin-title" className="relative">
         <div data-open className="relative overflow-hidden bg-night text-canvas lg:h-[112vh]">
           <div className="relative aspect-[4/3] overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto">
             <Image
@@ -211,36 +225,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </>
-  );
-}
-
-function Piece({
-  image,
-  alt,
-  name,
-  note,
-  sizes,
-  drift,
-}: {
-  image: StaticImageData;
-  alt: string;
-  name: string;
-  note: string;
-  sizes: string;
-  drift: number;
-}) {
-  return (
-    <figure>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-line">
-        <div data-parallax={drift || undefined} className="absolute inset-x-0 -top-[7.5%] h-[115%]">
-          <Image src={image} alt={alt} fill sizes={sizes} placeholder="blur" className="object-cover" />
-        </div>
-      </div>
-      <figcaption className="mt-5 flex items-baseline justify-between gap-6">
-        <h3 className="font-display text-3xl">{name}</h3>
-        <p className="text-sm text-ink-muted">{note}</p>
-      </figcaption>
-    </figure>
+    </PageShell>
   );
 }

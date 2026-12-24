@@ -1,0 +1,119 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { type Origin, type Piece, origins } from "@/lib/catalog";
+import { add, formatIDR, formatUSD } from "@/lib/money";
+import { defaultRing, metals, type Metal } from "@/lib/ring/config";
+import type { Pose } from "@/lib/ring/scene";
+import { Choices, SizeSelect } from "./fields";
+import { RingCanvas, type RingHandle } from "./ring-canvas";
+import { MetalPicker, TurnButton } from "./ring-controls";
+import { SampleNotice } from "./sample-notice";
+
+const pose = (): Pose => ({ turn: 34, lift: 22, distance: 6.9, height: 0.46, offset: 0, tint: 0 });
+
+export function PieceView({ piece }: { piece: Piece }) {
+  const ring = useRef<RingHandle>(null);
+  const [metal, setMetal] = useState<Metal>(piece.metals[0]);
+  const [origin, setOrigin] = useState<Origin>("natural");
+  const [size, setSize] = useState("");
+
+  const base = (piece.prices.find((p) => p.origin === origin) ?? piece.prices[0]).price;
+  const price = metal === "platinum" ? add(base, piece.platinumExtra) : base;
+  const custom = `/custom?${new URLSearchParams({ metal, origin, ...(size && { size }) })}`;
+  const photo = (i: number, eager = false) => (
+    <div key={i} className="relative aspect-[4/5] overflow-hidden rounded-sm bg-line">
+      <Image
+        src={piece.images[i].src}
+        alt={piece.images[i].alt}
+        fill
+        priority={eager}
+        placeholder="blur"
+        sizes="(min-width: 1024px) 56vw, 100vw"
+        className="object-cover"
+      />
+    </div>
+  );
+
+  return (
+    <div className="grid gap-10 pb-20 lg:grid-cols-12 lg:gap-8 lg:pb-32">
+      <div className="lg:col-span-7">{photo(0, true)}</div>
+
+      <div className="lg:col-span-4 lg:col-start-9 lg:row-span-2">
+        <div className="lg:sticky lg:top-8">
+          <h1 className="font-display text-5xl leading-none">{piece.name}</h1>
+          <div aria-live="polite" className="mt-5 flex flex-wrap items-baseline gap-x-4 tabular-nums">
+            <p className="text-2xl">{formatIDR(price.idr)}</p>
+            <p className="text-ink-muted">about {formatUSD(price.usd)}</p>
+          </div>
+          <SampleNotice className="mt-5" />
+          <p className="mt-6 text-ink-muted">{piece.description}</p>
+
+          <div className="mt-8 grid gap-7">
+            <fieldset>
+              <legend className="text-sm font-medium">
+                Metal: <span className="font-normal text-ink-muted">{metals[metal].label}</span>
+              </legend>
+              <div className="-ml-2.5 mt-1 flex">
+                <MetalPicker value={metal} onChange={setMetal} options={piece.metals} />
+              </div>
+            </fieldset>
+            {piece.prices.length > 1 && (
+              <Choices legend="Diamond origin" name="origin" value={origin} options={origins} onChange={setOrigin} />
+            )}
+            {piece.sizes && <SizeSelect sizes={piece.sizes} value={size} onChange={setSize} />}
+          </div>
+
+          {piece.model && (
+            <Link
+              href={custom}
+              className="mt-8 flex min-h-12 items-center justify-center rounded-full bg-ink px-8 text-canvas transition-opacity duration-300 hover:opacity-85"
+            >
+              Make it your own
+            </Link>
+          )}
+          <p className="mt-4 text-sm text-ink-muted">Made to order. Online ordering is not open yet.</p>
+
+          <h2 className="mt-10 font-display text-2xl">Details</h2>
+          <dl className="mt-3 text-sm">
+            {piece.details.map(([term, value]) => (
+              <div key={term} className="grid grid-cols-[7rem_1fr] gap-4 border-t border-line py-3">
+                <dt className="text-ink-muted">{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+            <div className="grid grid-cols-[7rem_1fr] gap-4 border-y border-line py-3">
+              <dt className="text-ink-muted">Care</dt>
+              <dd>
+                <Link href="/guides#care" className="underline underline-offset-4">
+                  How to clean and store it
+                </Link>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div className="grid content-start gap-8 lg:col-span-7">
+        {piece.model && (
+          <div className="relative aspect-[4/5] rounded-sm border border-line max-lg:-order-1">
+            <RingCanvas
+              ref={ring}
+              config={{ ...defaultRing, metal }}
+              pose={pose}
+              label={`${piece.name} in ${metals[metal].label.toLowerCase()}, shown in 3D`}
+            />
+            <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center">
+              <TurnButton ring={ring} by={-45} />
+              <p className="text-sm text-ink-muted">Drag to turn</p>
+              <TurnButton ring={ring} by={45} />
+            </div>
+          </div>
+        )}
+        {piece.images.slice(1).map((_, i) => photo(i + 1))}
+      </div>
+    </div>
+  );
+}

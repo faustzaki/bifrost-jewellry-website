@@ -16,19 +16,21 @@ vec3 studio(vec3 d) {
 }`;
 
 export const stoneVertex = /* glsl */ `
-attribute vec3 facet;
+
 varying vec3 vPos;
 varying vec3 vFacet;
 void main() {
   vPos = position;
-  vFacet = facet;
+  vFacet = normal;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
 // A brilliant cut is convex, so the light path can be traced exactly: from inside,
 // the next facet is simply the nearest of its planes. No textures, no BVH.
-export const stoneFragment = (planes: number, bounces: number) => /* glsl */ `
-uniform vec4 uPlanes[${planes}];
+export const stoneFragment = (max: number, bounces: number) => /* glsl */ `
+uniform vec4 uPlanes[${max}];
+uniform int uCount;
+uniform float uRound;
 uniform vec3 uEye;
 uniform mat3 uToWorld;
 uniform float uTint;
@@ -51,18 +53,20 @@ void main() {
   for (int b = 0; b < ${bounces}; b++) {
     float t = 1e3;
     vec3 fn = n;
-    for (int i = 0; i < ${planes}; i++) {
+    for (int i = 0; i < ${max}; i++) {
+      if (i >= uCount) break;
       float dn = dot(uPlanes[i].xyz, rd);
       if (dn > 1e-4) {
         float h = (uPlanes[i].w - dot(uPlanes[i].xyz, ro)) / dn;
         if (h < t && h > -1e-3) { t = h; fn = uPlanes[i].xyz; }
       }
     }
-    // girdle
+    if (uRound > 0.5) { // a round girdle is a cylinder, not planes
     float a = dot(rd.xz, rd.xz);
     float bq = dot(ro.xz, rd.xz);
     float h = (-bq + sqrt(max(0.0, bq * bq - a * (dot(ro.xz, ro.xz) - 0.99)))) / max(a, 1e-5);
     if (h < t && h > 1e-3) { t = h; vec3 g = ro + rd * h; fn = normalize(vec3(g.x, 0.0, g.z)); }
+    }
     t = max(t, 0.0);
     ro += rd * t;
     through *= exp(-absorb * t);
