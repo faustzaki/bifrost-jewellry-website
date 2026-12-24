@@ -21,6 +21,7 @@ Deliverable: a complete, self-contained `.AGENTS/` documentation folder in that 
 | Language | **English only** — public copy AND documents |
 | Market / payment | **IDR + USD display; Midtrans Snap + manual bank transfer option**. Orders are charged in IDR only; USD is a display price |
 | Fonts | **Cormorant Garamond + Inter only. No JetBrains Mono** or other monospace display font |
+| Motion | **Parallax and scroll animation on desktop only, never on phones** |
 | Design skill | **Read the `ui-ux-pro-max` skill before any design or UI work** |
 
 ### Conventions to copy (verified this session)
@@ -139,7 +140,7 @@ Adapt the sibling `PROJECT_CONTEXT.md` section skeleton (Identity → Descriptio
 Adapt the sibling `STACK.md` skeleton. Fill exact tables:
 
 - Overview: Frontend `Next.js 16 (App Router)`; Backend `Next.js Route Handlers + Server Actions`; Database `PostgreSQL 16`; Language `TypeScript 5.x (strict)`.
-- Frontend/App packages table with Function column: `next` 16 (App Router), `react` / `react-dom` 19, `typescript`, `tailwindcss` v4, `zod`, `react-hook-form` + `@hookform/resolvers`, `framer-motion`, `lenis`, `@phosphor-icons/react`, `next-auth` (Auth.js v5), `@prisma/client`, `midtrans-client`, `resend`, `sharp`.
+- Frontend/App packages table with Function column: `next` 16 (App Router), `react` / `react-dom` 19, `typescript`, `tailwindcss` v4, `zod`, `react-hook-form` + `@hookform/resolvers`, `three` (3D ring), `lenis`, `@phosphor-icons/react`, `next-auth` (Auth.js v5), `@prisma/client`, `midtrans-client`, `resend`, `sharp`.
 - Data layer: `prisma` (migrations/seed), `@vercel/blob` (image storage). State: server components + server actions; no global client store.
 - DevOps: npm, Vercel deploy, ESLint + Prettier, Vitest (unit) + Playwright (E2E).
 - Third-party services: Midtrans (payments), Resend (transactional email), Vercel Blob (images), Vercel Analytics. Payment gateway row explicitly records the **bank-transfer manual verification** as an operational path (not a vendor).
@@ -203,7 +204,8 @@ Must contain:
 - **§3 Typography:** `Cormorant Garamond` display (weights 400/500), `Inter` body/UI, certificate/SKU/order codes use `Inter` with `tabular-nums slashed-zero` (no third font). Locked type scale table with steps `xs 12 → sm 14 → base 16 → md 18 → lg 24 → xl 32 → 2xl 48 → 3xl 64 → 4xl 88` (rem values, usage column) — forbid sizes off-list.
 - **§4 Spacing & layout:** container max-width 1280px, side padding 20px mobile / 48px desktop; 12-col desktop grid; section rhythm `py-24 lg:py-32`; radius: cards 2px (near-square, editorial), buttons pill; hairline borders only, no heavy shadows.
 - **§5 Components table** (Component | Variants): Button (`primary`, `outline`, `quiet`), Input, Select, QuantityStepper, ProductCard, CollectionCard, FilterPanel, Gallery/Lightbox, SizeGuide, Badge (`origin`, `availability`, `certification`), Modal, Toast, Accordion (FAQ), Navbar (`transparent-over-hero`, `solid`), Footer, AppointmentPicker, Tabs.
-- **§6 Motion:** fade/opacity + slight translate, 300–500ms, ease `cubic-bezier(0.22,1,0.36,1)`; Lenis smooth scroll; honour `prefers-reduced-motion`; forbidden: parallax, scroll-hijack, marquee, auto-rotating carousels that steal focus.
+- **§6 Motion** (changed at the user's request, December 2026): interface feedback 300–500ms, ease `cubic-bezier(0.22,1,0.36,1)`; one hero entrance up to 1.1s. **Desktop only** (`min-width: 1024px`, hover, fine pointer): parallax on images of at most 6% (never on text), a pinned 3D ring driven by scroll, one image that opens to full width, Lenis smooth scroll. **Phones and tablets:** no parallax, no pinning, no smooth scroll; the 3D ring turns slowly and can be dragged. `prefers-reduced-motion` switches all of it off. Every looping video has a pause button and stops off screen. Still forbidden: marquee, cursor followers, auto-rotating carousels.
+- **3D and imagery:** the ring is one model (`tools/render/jewels.py`) used for stills, video and the browser. Diamonds are ray traced in a fragment shader (`src/lib/ring`). 3D code loads only near its section and draws only when something changes. Renders stand in until real photography exists, and the footer says they are renders.
 - **§7 Accessibility checklist** (the master `UI_UX.md` checklist verbatim, threshold 4.5:1 / 3:1).
 - **§8 Content & voice (quiet-luxury copy rules) — hard rules:** no exclamation marks; no "Sale/Discount/% off/Deal"; no ALL-CAPS shouting (section labels may be uppercase 12px/0.12em tracking); sentence case for headings; describe provenance/craft not urgency; never invent certification claims; every claim about a stone must trace to a `certificate_number`.
 - **§9 Forbidden (hard rules):** pure black; gold as body text; more than one accent per view; stock-photo jewellery; fake testimonials; countdown timers; pop-ups on entry.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
+import { ScrollMotion } from "@/components/scroll-motion";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -26,13 +27,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="font-sans text-base leading-relaxed antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-5 focus:z-10 focus:bg-surface focus:px-4 focus:py-3"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-5 focus:z-30 focus:bg-surface focus:px-4 focus:py-3"
         >
           Skip to content
         </a>
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
+        <ScrollMotion />
       </body>
     </html>
   );

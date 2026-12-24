@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Desktop with a real pointer: the only place scroll-linked motion and pinning run. */
+@custom-variant desk (@media (min-width: 1024px) and (hover: hover) and (pointer: fine));
+
 /* Tokens: see the UI_UX section of the spec. Gold is for text of 24px and up only. */
 @theme {
   --color-*: initial;
@@ -10,6 +13,7 @@
   --color-line: #e7e2da;
   --color-gold: #9c7c3f;
   --color-gold-deep: #7c6236;
+  --color-night: #14110f;
 
   --font-display: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -18,12 +22,17 @@
 
 html {
   color-scheme: light;
-  scroll-behavior: smooth;
+  background: var(--color-canvas);
 }
 
 body {
-  background: var(--color-canvas);
   color: var(--color-ink);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 :focus-visible {
@@ -31,22 +40,58 @@ body {
   outline-offset: 4px;
 }
 
+.on-dark :focus-visible {
+  outline-color: var(--color-canvas);
+}
+
+/* The ring sits at 66% of the frame, so narrow screens crop around it. */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+
+/* Hero entrance: each line rises out of its own mask, once. */
+.line {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line > span {
+    display: block;
+    animation: rise 1100ms var(--ease-quiet) both;
+  }
+  .line:nth-child(2) > span {
+    animation-delay: 110ms;
+  }
+  .settle {
+    animation: settle 900ms 380ms var(--ease-quiet) both;
+  }
+}
+
 @keyframes rise {
   from {
+    transform: translateY(112%);
+  }
+}
+
+@keyframes settle {
+  from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
 }
 
-.rise {
-  animation: rise 500ms var(--ease-quiet) both;
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .rise {
-    animation: none;
-  }
+.lenis.lenis-stopped {
+  overflow: clip;
 }
