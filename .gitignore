@@ -20,3 +20,11 @@ Thumbs.db
 
 # AI Agent documentation
 .AGENTS/
+
+# TypeScript and Vercel
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# Python cache from the design skill
+__pycache__/

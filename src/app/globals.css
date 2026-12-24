@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Tokens: see the UI_UX section of the spec. Gold is for text of 24px and up only. */
+@theme {
+  --color-*: initial;
+  --color-canvas: #faf8f5;
+  --color-surface: #ffffff;
+  --color-ink: #1a1a1a;
+  --color-ink-muted: #6b6259;
+  --color-line: #e7e2da;
+  --color-gold: #9c7c3f;
+  --color-gold-deep: #7c6236;
+
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --ease-quiet: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold-deep);
+  outline-offset: 4px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.rise {
+  animation: rise 500ms var(--ease-quiet) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise {
+    animation: none;
+  }
+}
